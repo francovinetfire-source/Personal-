@@ -162,6 +162,16 @@ function form(title,fields,vals,onSave,note){
   }).join("");
   dlg.innerHTML=`<form><h2>${title}</h2>${note?`<div class="alert w">${note}</div>`:""}${f}<div class="alert b" id="ferr" role="alert" hidden></div><div class="row"><button class="p">Guardar</button><button type="button" data-a="close">Cancelar</button></div></form>`;
   dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const out={...vals};fields.forEach(([k,,t])=>{const el=dlg.querySelector("#f_"+k);out[k]=t==="check"?el.checked:t==="number"||t==="score"?(el.value===""?"":num(el.value)):el.value.trim()});dlg.close();const err=onSave(out);if(typeof err==="string"){dlg.showModal();const x=dlg.querySelector("#ferr");x.textContent=err;x.hidden=false;x.scrollIntoView({block:"nearest"})}};
+  const fm=dlg.querySelector("form"),dk="idol_draft:"+title+":"+(vals.id||vals.title||"");
+  const els=()=>fields.map(([k,,t])=>[k,t,dlg.querySelector("#f_"+k)]);
+  try{const d=JSON.parse(localStorage.getItem(dk)||"null");if(d)els().forEach(([k,t,el])=>{if(!(k in d))return;if(t==="check")el.checked=d[k];else el.value=d[k]})}catch(e){}
+  const orig=dlg.querySelector("#f_orig");let pv=null;
+  const preview=()=>{if(!orig)return;const l=dlg.querySelector("#f_lang").value;pv.innerHTML=orig.value.split("\n").map(x=>x.replace(/^(\[[\d:.]+\]\s*)+/,"").trim()).filter(Boolean).map(x=>`<div><b>${esc(romanize(l,x))}</b><br><span class="mut">${esc(x)}</span></div>`).join("")};
+  if(orig){orig.closest("label").insertAdjacentHTML("afterend",'<details open><summary>Así se lee</summary><div id="pv" class="navl" aria-live="polite"></div></details>');pv=dlg.querySelector("#pv");preview()}
+  fm.oninput=fm.onchange=()=>{preview();try{localStorage.setItem(dk,JSON.stringify(Object.fromEntries(els().map(([k,t,el])=>[k,t==="check"?el.checked:el.value]))))}catch(e){}};
+  const drop=()=>{try{localStorage.removeItem(dk)}catch(e){}};
+  fm.querySelector('[data-a="close"]').addEventListener("click",drop);
+  const send=fm.onsubmit;fm.onsubmit=e=>{send(e);if(!dlg.open||dlg.querySelector("#ferr")?.hidden!==false)drop()};
   dlg.showModal();
 }
 function confirmBox(msg,yes){dlg.innerHTML=`<form><h2>${msg}</h2><div class="row"><button class="p">Sí, confirmar</button><button type="button" data-a="close">Cancelar</button></div></form>`;dlg.querySelector("form").onsubmit=e=>{e.preventDefault();dlg.close();yes()};dlg.showModal()}
@@ -266,6 +276,7 @@ function evalChart(k){
   return s+"</svg>";
 }
 /* ---------- vistas ---------- */
+let started=false;
 let page="inicio",lang="ko",evalArea="baile",calMode="semana",calRef=today(),script=null;
 const PAGES=[["inicio","Inicio"],["progreso","Mi progreso"],["baile","Baile"],["canto","Canto"],["canciones","Practicar canciones"],["idiomas","Idiomas"],["fisica","Preparación física"],["escena","Presencia escénica"],["talleres","Talleres"],["youtube","YouTube y covers"],["audiciones","Audiciones"],["finanzas","Finanzas"],["calendario","Calendario"],["evaluaciones","Evaluaciones"],["config","Configuración"]];
 const covers=()=>all("vid").filter(v=>v.status==="Publicado"||v.status==="Grabado");
@@ -310,7 +321,8 @@ V.idiomas=()=>{
   return card("Plan conjunto semanal",`<div class="scroll"><table><tr><th>Idioma</th><th>Rol</th><th>Hecho / meta</th></tr>${["ko","en","ja"].map(k=>`<tr><td>${LANGS[k].n}</td><td>${LANGS[k].pri}</td><td>${minutes(k,w,addD(w,6))} / ${goal(k,w)} min</td></tr>`).join("")}</table></div><div class="mut">Sugerencia: coreano dos bloques de 15 min, inglés dos de 15 y japonés uno de 15 en otro día, para no mezclar escrituras nuevas.</div>`)
   +seg("lang",lang,[["ko","Coreano"],["en","Inglés"],["ja","Japonés"]])
   +card(`${l.n}: plan propio`,`<div class="mut">${done.filter(u=>c.done[lang+":"+u]).length} de ${done.length} temas completados</div>${done.map(u=>`<label class="chk"><input type="checkbox" data-c="stage" data-id="${lang}:${esc(u)}" ${c.done[lang+":"+u]?"checked":""}>${esc(u)}</label>`).join("")}<div class="alert g"><b>Conecta con tu meta.</b>${l.link}</div>`,`<button data-a="unit">Agregar tema</button>`)
-  +card("Banco de palabras",`<div class="mut">${words.length} guardadas · ${due.length} para repasar hoy</div><div class="row"><button class="p" data-a="review" ${due.length?"":"disabled"}>Repasar</button><button data-a="voc">Agregar palabra</button></div>`+list("voc"+lang,words,v=>`<div class="hd"><b lang="${lang}">${esc(v.word)}</b><span>${esc(v.meaning)}</span></div><div class="mut">${esc(v.reading||"")}${v.song?" · de "+esc(v.song):""}</div>${btns("voc",v.id)}`,"Guarda palabras de tus canciones o clases."))
+  +(lang==="en"?"":card("Lee en tu abecedario",`<label>Pega o escribe en ${l.n.toLowerCase()}<textarea id="rd" rows="2" lang="${lang}">${esc(rdText[lang]||"")}</textarea></label><div id="rdo" style="font-size:1.3rem;font-weight:600">${esc(romanize(lang,rdText[lang]||""))}</div>${lang==="ko"?[["사랑해","te quiero"],["사랑해요","te quiero (más cortés)"],["보고 싶어","te extraño"],["안녕하세요","hola"],["감사합니다","gracias"]].map(([k,m])=>`<div class="hd"><span><b>${romanize("ko",k)}</b> <span class="mut" lang="ko">${k}</span></span><span class="mut">${m}</span></div>`).join(""):""}<div class="mut">Es una pronunciación aproximada: léela como español, con la j suave. Compárala siempre con el audio.</div>`))
+  +card("Banco de palabras",`<div class="mut">${words.length} guardadas · ${due.length} para repasar hoy</div><div class="row"><button class="p" data-a="review" ${due.length?"":"disabled"}>Repasar</button><button data-a="voc">Agregar palabra</button></div>`+list("voc"+lang,words,v=>`<div class="hd"><b lang="${lang}">${esc(v.word)}</b><span>${esc(v.meaning)}</span></div><div class="mut">${esc(v.reading||(lang==="en"?"":romanize(lang,v.word)))}${v.song?" · de "+esc(v.song):""}</div>${btns("voc",v.id)}`,"Guarda palabras de tus canciones o clases."))
   +(SCRIPTS[lang]?card("Practicar escritura",`<div class="row">${SCRIPTS[lang].map(([n],i)=>`<button data-a="script" data-k="${i}">${n}</button>`).join("")}</div><div class="mut">Ves un carácter, piensas su sonido y lo compruebas. La romanización es aproximada.</div>`):"")
   +card("Sesiones",list("h"+lang,rows,logItem,"Sin sesiones de "+l.n+"."),add("log","Registrar sesión",`data-k="${lang}"`));
 };
@@ -414,14 +426,18 @@ const A={
  ics:()=>ics(),
  export:()=>save("idol2030-copia-"+today()+".json",JSON.stringify({app:"idol2030",date:today(),DOCS,CFG})),
  import:()=>$("#file").click()};
+let rdText={};
+document.addEventListener("input",e=>{if(e.target.id!=="rd")return;rdText[lang]=e.target.value;$("#rdo").textContent=romanize(lang,e.target.value);saveUI()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ready)A[b.dataset.a]?.(b.dataset.k,b)});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="file"&&t.files[0]){restore(t.files[0]);t.value="";return}
   if(t.dataset.c==="stage"){setCfg({done:{...cfg().done,[t.dataset.id]:t.checked}})}
   if(t.dataset.c==="evdone"){const ev=find("ev",t.dataset.id),d=t.dataset.d;put("ev",{...ev,doneOn:t.checked?[...(ev.doneOn||[]),d]:(ev.doneOn||[]).filter(x=>x!==d)});
     const map={Baile:"baile",Canto:"canto","Preparación física":"fisica"};if(t.checked&&map[ev.cat])logForm(map[ev.cat],null,{date:d,min:ev.min,title:map[ev.cat]==="fisica"?"Fuerza":ev.title})}});
+function saveUI(){try{localStorage.setItem("idol_ui",JSON.stringify({page,lang,lang2,evalArea,calMode,rdText,started}))}catch(e){}}
 function render(){
   if(!ready)return;
+  saveUI();
   const nb=([k,l])=>`<button class="${k===page?"on":""}" data-a="go" data-k="${k}">${l}</button>`;
   $("#side").innerHTML=`<div class="brand">IDOL PROJECT 2030</div><div class="navl"><button data-a="cover">Portada</button>${PAGES.map(nb).join("")}</div>`;
   $("#tabs").innerHTML=[["inicio","Inicio"],["progreso","Progreso"],["canciones","Canciones"],["calendario","Agenda"]].map(nb).join("")+'<button data-a="menu">Más</button>';
@@ -430,7 +446,8 @@ function render(){
 /* ---------- practicar canciones ---------- */
 const CAN_EMBED=!window.claude&&/^https?:$/.test(location.protocol);
 const SL={ko:{n:"K-pop",code:"ko-KR"},ja:{n:"J-pop",code:"ja-JP"}};
-function roHangul(s){
+function roHangul(s){return roHangulParts(s).join("")}
+function roHangulParts(s){
   const I="g kk n d tt r m b pp s ss _ j jj ch k t p h".split(" ").map(x=>x==="_"?"":x);
   const V_="a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split(" ");
   const F_="_ k k k n n n t l k m l l l p l m p p t t ng t t k t p t".split(" ").map(x=>x==="_"?"":x);
@@ -444,7 +461,7 @@ function roHangul(s){
     if(N===2||N===6){const nas={k:"ng",t:"n",p:"m"}[end];if(nas)x.co=nas}
     if(N===2&&end==="l"){y.on="l"}
     if(N===5){if(end==="n"){x.co="l";y.on="l"}else if(end==="l")y.on="l";else if(end==="m"||end==="ng")y.on="n"}});
-  return c.map(x=>x.ch!==undefined?x.ch:(x.on??I[x.i])+V_[x.v]+(x.co??F_[x.f])).join("");
+  return c.map(x=>x.ch!==undefined?x.ch:(x.on??I[x.i])+V_[x.v]+(x.co??F_[x.f]));
 }
 const KM={};"あ a い i う u え e お o か ka き ki く ku け ke こ ko さ sa し shi す su せ se そ so た ta ち chi つ tsu て te と to な na に ni ぬ nu ね ne の no は ha ひ hi ふ fu へ he ほ ho ま ma み mi む mu め me も mo や ya ゆ yu よ yo ら ra り ri る ru れ re ろ ro わ wa を wo ん n が ga ぎ gi ぐ gu げ ge ご go ざ za じ ji ず zu ぜ ze ぞ zo だ da ぢ ji づ zu で de ど do ば ba び bi ぶ bu べ be ぼ bo ぱ pa ぴ pi ぷ pu ぺ pe ぽ po ぁ a ぃ i ぅ u ぇ e ぉ o".split(" ").forEach((x,i,a)=>{if(i%2===0)KM[x]=a[i+1]});
 function roKana(s){
@@ -460,7 +477,24 @@ function roKana(s){
     out+=r}
   return out;
 }
-const romanize=(l,s)=>l==="ko"?roHangul(s):roKana(s);
+const stdRom=(l,s)=>l==="ko"?roHangul(s):roKana(s);
+/* lectura aproximada para hispanohablantes, sílaba por sílaba */
+const ES_V={a:"a",ae:"e",ya:"ya",yae:"ye",eo:"o",e:"e",yeo:"yo",ye:"ye",o:"o",wa:"ua",wae:"ue",oe:"ue",yo:"yo",u:"u",wo:"uo",we:"ue",wi:"ui",yu:"yu",eu:"u",ui:"ui",i:"i"};
+function esSyl(x){
+  const m=x.match(/^([^aeiouyw]*)((?:yae|yeo|wae|ya|eo|ye|wa|oe|yo|wo|we|wi|yu|eu|ui|ae|a|e|o|u|i))(.*)$/);
+  if(!m)return x;
+  let[,c,v,f]=m;const ev=ES_V[v];
+  c={j:"ch",jj:"ch",h:"j"}[c]??c;
+  if((c==="s"||c==="ss")&&/^(i|y|wi)/.test(v))c="sh";
+  if((c==="g"||c==="kk")&&/^[ei]/.test(ev))c=c==="g"?"gu":"kk";
+  return c+(c==="sh"&&ev[0]==="y"?ev.slice(1):ev)+f;
+}
+const esHangul=t=>t.split(/([가-힣]+)/).map(w=>{if(!/^[가-힣]/.test(w))return w;
+  return roHangulParts(w).map(esSyl).join("-")}).join("");
+const esKana=t=>roKana(t).replace(/sh|ch|h|g(?=[ei])|j|z/g,m=>({sh:"sh",ch:"ch",h:"j",g:"gu",j:"y",z:"s"})[m]);
+const romanize=(l,s)=>l==="ko"?esHangul(s):esKana(s);
+/* las lecturas automáticas antiguas se muestran en el formato nuevo; las escritas a mano se respetan */
+const reading=(lang,l)=>!l.r||l.r===stdRom(lang,l.o)?romanize(lang,l.o):l.r;
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||[])[1]||"";
 const artists=l=>((cfg().artists||{})[l]||[]);
 const keyGet=()=>{try{return localStorage.getItem("idol_ytkey")||""}catch(e){return""}};
@@ -485,7 +519,7 @@ function picks(){const p=cfg().survey;return CAT.map((c,n)=>({c,n,sc:p?(c[3]===p
 function picksCard(){const p=cfg().survey;return card(p?"Recomendados según tu encuesta":"Mi selección para empezar",(p?"":'<div class="mut">Los elegí por ser buenos para practicar. Haz la encuesta para ajustarlos a ti.</div>')+picks().map(({c,n})=>`<div class="item"><div class="hd"><b>${esc(c[1])}</b><span class="chip">nivel ${c[6]}</span></div><div class="mut">Para empezar: ${esc(c[2])}</div><div class="row"><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c[1]+" "+c[2]+" official MV")}" target="_blank" rel="noopener">Ver en YouTube</a><button data-a="take" data-k="${n}">Me gusta</button></div></div>`).join(""),add("survey",p?"Repetir encuesta":"Hacer encuesta"))}
 function songForm(id,pre){
   const s=id?find("song",id):null;
-  const v=s?{...s,orig:s.lines.map(l=>l.o).join("\n"),roman:s.lines.map(l=>l.r).join("\n"),mean:s.lines.map(l=>l.m).join("\n")}:{lang:lang2,...pre};
+  const v=s?{...s,orig:s.lines.map(l=>l.o).join("\n"),roman:s.lines.map(l=>reading(s.lang,l)).join("\n"),mean:s.lines.map(l=>l.m).join("\n")}:{lang:lang2,...pre};
   form(s?"Editar canción":"Nueva canción",[["title","Canción","text","req"],["artist","Artista"],["lang","Idioma","sel",[["ko","Coreano"],["ja","Japonés"]]],["url","Enlace de YouTube","url","req"],["orig","Letra original, una frase por línea (pégala desde una fuente oficial)","area"],["roman","Letra en tu abecedario (déjalo vacío para generarla)","area"],["mean","Significado en español por línea (opcional)","area"]],v,o=>{
     const nb=t=>t.split("\n").filter(x=>x.trim()),a=nb(o.orig),r=nb(o.roman),m=nb(o.mean),lines=[];const sameR=s&&o.roman===v.roman.trim(),sameM=s&&o.mean===v.mean.trim();
     const used=new Set();a.forEach((x,i)=>{x=x.trim();const tm=x.match(/^\[(\d+):(\d+(?:\.\d+)?)\]/);x=x.replace(/^(\[[\d:.]+\]\s*)+/,"").trim();if(!x)return;const oi=s?s.lines.findIndex((l,k)=>l.o===x&&!used.has(k)):-1;if(oi>=0)used.add(oi);const old=oi>=0?s.lines[oi]:null;lines.push({o:x,r:(sameR?old?.r:(r[i]||"").trim())||romanize(o.lang,x),m:sameM?old?.m||"":(m[i]||"").trim(),t:tm?+tm[1]*60+ +tm[2]:oi>=0?s.lines[oi].t:null})});
@@ -513,6 +547,7 @@ const loadApi=()=>apiReady||(apiReady=new Promise((ok,no)=>{window.onYouTubeIfra
 function openPractice(id){
   const s=JSON.parse(JSON.stringify(find("song",id)));
   P={s,i:0,player:null,timer:null,stopAt:null,start:Date.now(),scores:[],rec:null,sr:null,sync:false};
+  try{P.i=Math.max(0,Math.min(s.lines.length-1,+localStorage.getItem("idol_pos_"+id)||0))}catch(e){}
   box.hidden=false;$("#app").inert=true;$("#tabs").inert=true;document.body.style.overflow="hidden";
   box.innerHTML=`<div><div class="hd"><h2>${esc(s.title)}</h2><button data-p="exit">Terminar</button></div>
   <div id="video">${CAN_EMBED?'<div id="yt"></div>':link(s.url,"Abrir el video en YouTube")}</div>
@@ -535,12 +570,13 @@ function playLine(){const y=P.player,c=P.s.lines[P.i];if(!y?.seekTo){say("El vid
   stopSR();P.sync=false;P.stopAt=endOf(P.i);y.seekTo(Math.max(0,at(c)-1.5),true);y.playVideo();say("Prepárate, la línea empieza enseguida.");return true}
 const say=t=>{const r=$("#result");if(r)r.innerHTML=`<div class="alert w">${t}</div>`};
 function drawLine(){
-  const{s,i}=P,l=s.lines[i],lv=s.level||1;
+  const{s,i}=P,lv=s.level||1,lines=s.lines.map(x=>({...x,r:reading(s.lang,x)})),l=lines[i];
+  try{localStorage.setItem("idol_pos_"+s.id,i)}catch(e){}
   $("#lv").innerHTML=[[1,"Mi abecedario"],[2,"Original con ayuda"],[3,"Solo original"]].map(([n,t])=>`<button class="${lv===n?"on":""}" data-p="level" data-k="${n}">${t}</button>`).join("");
   if(!l){$("#line").innerHTML='<div class="mut">Esta canción no tiene letra. Edítala y pega las frases que quieras practicar.</div>';return}
   const big=x=>`<div style="font-size:1.45rem;font-weight:600">${x}</div>`,o=`<span lang="${s.lang}">${esc(l.o)}</span>`;
-  $("#line").innerHTML=`<div class="mut">Línea ${i+1} de ${s.lines.length}${l.t===null?" · sin sincronizar":""}</div>${lv===1?big(esc(l.r))+`<div class="mut">${o}</div>`:big(o)+(lv===2?`<details><summary>Ver ayuda</summary>${esc(l.r)}</details>`:"")}${l.m?`<div class="mut">${esc(l.m)}</div>`:""}${s.lines[i+1]?`<div class="mut">Sigue: ${esc(lv===1?s.lines[i+1].r:s.lines[i+1].o)}</div>`:""}`;
-  $("#all").innerHTML=s.lines.map((x,k)=>`<button class="${k===i?"on":""}" data-p="go" data-k="${k}">${esc(lv===1?x.r:x.o)}</button>`).join("");
+  $("#line").innerHTML=`<div class="mut">Línea ${i+1} de ${s.lines.length}${l.t===null?" · sin sincronizar":""}</div>${lv===1?big(esc(l.r))+`<div class="mut">${o}</div>`:big(o)+(lv===2?`<details><summary>Ver ayuda</summary>${esc(l.r)}</details>`:"")}${l.m?`<div class="mut">${esc(l.m)}</div>`:""}${lines[i+1]?`<div class="mut">Sigue: ${esc(lv===1?lines[i+1].r:lines[i+1].o)}</div>`:""}`;
+  $("#all").innerHTML=lines.map((x,k)=>`<button class="${k===i?"on":""}" data-p="go" data-k="${k}">${esc(lv===1?x.r:x.o)}</button>`).join("");
   const off=$("#off");if(off)off.textContent=s.off?(s.off>0?"+":"")+s.off.toFixed(1)+" s":"";
 }
 const norm=t=>t.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]/gu,"").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
@@ -616,8 +652,11 @@ Object.assign(A,{lang2:k=>{lang2=k;render()},
   ytkey:()=>form("Clave de YouTube Data API",[["k","Clave (gratis en Google Cloud Console)"]],{k:keyGet()},v=>{try{localStorage.setItem("idol_ytkey",v.k)}catch(e){}render()},"Se guarda solo en este navegador y no va en las copias. Restríngela a tu dirección web. Sin clave igual puedes buscar en YouTube y pegar el enlace."),
   songedit:(k,el)=>songForm(el.dataset.id),practice:(k,el)=>openPractice(el.dataset.id)});
 const showCover=v=>{$("#cover").hidden=!v;$("#app").inert=v;$("#tabs").inert=v;document.body.style.overflow=v?"hidden":"";scrollTo(0,0)};
-$("#start").addEventListener("click",()=>showCover(false));
-showCover(true);
+$("#start").addEventListener("click",()=>{started=true;saveUI();showCover(false)});
+try{const u=JSON.parse(localStorage.getItem("idol_ui")||"{}");
+  if(PAGES.some(p=>p[0]===u.page))page=u.page;if(LANGS[u.lang])lang=u.lang;if(SL[u.lang2])lang2=u.lang2;if(AREAS[u.evalArea]&&skillSet(u.evalArea))evalArea=u.evalArea;if(u.calMode==="mes")calMode="mes";rdText=u.rdText||{};started=!!u.started}catch(e){}
+showCover(!started);
+navigator.storage?.persist?.().catch(()=>{});
 boot();
 let installEv=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e});
