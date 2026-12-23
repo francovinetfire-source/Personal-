@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#100d1c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 <body>
@@ -41,7 +45,7 @@ button.d{color:var(--bad)}button.on{border-color:var(--acc);color:var(--acc)}
 .alert{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
 .alert b{margin-right:6px}.alert.w b{color:var(--warn)}.alert.b b{color:var(--bad)}.alert.g b{color:var(--aq)}
 .chip{font-size:.75rem;border:1px solid var(--line);border-radius:20px;padding:1px 9px;color:var(--mut)}
-a{color:var(--aq)}
+a{color:var(--aq)}a.btn{color:var(--fg);text-decoration:none;display:inline-flex;align-items:center}
 svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font:11px var(--fb)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.84rem}
 label{display:grid;gap:3px;font-size:.84rem;color:var(--mut)}
@@ -364,6 +368,7 @@ V.evaluaciones=()=>{const e=all("eval").filter(x=>x.area===evalArea);
 V.config=()=>{const c=cfg();
   return card("Metas y preferencias",`<div class="mut">Semana de exámenes: metas al ${c.examPct}%. Edad registrada: ${c.age}.</div><div class="row"><button data-a="goals">Metas semanales</button><button data-a="prefs">Edad y exámenes</button><button data-a="theme">Tema: ${c.theme==="dark"?"oscuro":c.theme==="light"?"claro":"según el teléfono"}</button></div>`)
   +card("Etapas",c.stages.map((s,i)=>`<div class="item"><div class="hd"><b>${esc(s.y)} · ${esc(s.n)}</b><button data-a="stageedit" data-k="${i}">Editar</button></div>${stageList(i)}</div>`).join(""))
+  +(window.claude?"":card("Instalar en el teléfono",`<div class="mut">Queda con su ícono, como una aplicación. Si el botón no responde, abre el menú ⋮ de Chrome y toca "Agregar a la pantalla principal" o "Instalar app".</div><div class="row"><button class="p" data-a="install">Instalar</button></div>`))
   +card("Tus datos y copias de seguridad",`<div>${mode==="db"?"Se guardan en la base de datos privada de esta página, ligada a tu cuenta. Puedes abrirla en el teléfono o computador con la misma cuenta. Si se elimina la página, se borran.":"<b>Modo local:</b> los datos quedan solo en este navegador y se pierden si borras sus datos o cambias de equipo."}</div><div class="mut">Exporta una copia cada mes y guárdala en tu Drive. Los videos no se copian: solo sus enlaces.</div><div class="row"><button class="p" data-a="export">Exportar copia</button><button data-a="import">Restaurar copia</button></div><input type="file" id="file" accept=".json,application/json" hidden>`)};
 
 /* ---------- acciones ---------- */
@@ -430,13 +435,16 @@ function roHangul(s){
   const V_="a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split(" ");
   const F_="_ k k k n n n t l k m l l l p l m p p t t ng t t k t p t".split(" ").map(x=>x==="_"?"":x);
   const link={1:"g",2:"kk",4:"n",7:"d",8:"r",16:"m",17:"b",19:"s",20:"ss",22:"j",23:"ch",24:"k",25:"t",26:"p",27:""};
-  const c=[...s].map(ch=>{const n=ch.charCodeAt(0)-0xAC00;return n<0||n>11171?{ch}:{i:Math.floor(n/588),v:Math.floor(n%588/28),f:n%28}});
-  let carry=null,out="";
-  c.forEach((x,k)=>{if(x.ch!==undefined){out+=x.ch;carry=null;return}
-    const nx=c[k+1],moves=x.f&&nx&&nx.i===11&&link[x.f]!==undefined;
-    out+=(carry!==null?carry:I[x.i])+V_[x.v]+(moves?"":F_[x.f]);
-    carry=moves?link[x.f]:null});
-  return out;
+  const c=[...s].map(ch=>{const n=ch.charCodeAt(0)-0xAC00;return n<0||n>11171?{ch}:{i:Math.floor(n/588),v:Math.floor(n%588/28),f:n%28,on:null,co:null}});
+  c.forEach((x,k)=>{const y=c[k+1];if(x.ch!==undefined||!y||y.ch!==undefined||!x.f)return;
+    const F=x.f,N=y.i,end=F_[F];
+    if(N===11){if(F===27||F===6||F===15){x.co="";y.on=F===6?"n":F===15?"r":""}else if((F===7||F===25)&&y.v===20){x.co="";y.on=F===7?"j":"ch"}else if(link[F]!==undefined){x.co="";y.on=link[F]}return}
+    if((F===27||F===6||F===15)&&[0,3,12].includes(N)){x.co=F===6?"n":F===15?"l":"";y.on={0:"k",3:"t",12:"ch"}[N];return}
+    if(N===18&&["k","t","p"].includes(end)){x.co="";y.on=end;return}
+    if(N===2||N===6){const nas={k:"ng",t:"n",p:"m"}[end];if(nas)x.co=nas}
+    if(N===2&&end==="l"){y.on="l"}
+    if(N===5){if(end==="n"){x.co="l";y.on="l"}else if(end==="l")y.on="l";else if(end==="m"||end==="ng")y.on="n"}});
+  return c.map(x=>x.ch!==undefined?x.ch:(x.on??I[x.i])+V_[x.v]+(x.co??F_[x.f])).join("");
 }
 const KM={};"あ a い i う u え e お o か ka き ki く ku け ke こ ko さ sa し shi す su せ se そ so た ta ち chi つ tsu て te と to な na に ni ぬ nu ね ne の no は ha ひ hi ふ fu へ he ほ ho ま ma み mi む mu め me も mo や ya ゆ yu よ yo ら ra り ri る ru れ re ろ ro わ wa を wo ん n が ga ぎ gi ぐ gu げ ge ご go ざ za じ ji ず zu ぜ ze ぞ zo だ da ぢ ji づ zu で de ど do ば ba び bi ぶ bu べ be ぼ bo ぱ pa ぴ pi ぷ pu ぺ pe ぽ po ぁ a ぃ i ぅ u ぇ e ぉ o".split(" ").forEach((x,i,a)=>{if(i%2===0)KM[x]=a[i+1]});
 function roKana(s){
@@ -461,19 +469,29 @@ V.canciones=()=>{
   const songs=all("song").filter(s=>s.lang===lang2);
   return (CAN_EMBED?"":'<div class="alert w"><b>Sin reproductor aquí.</b>El video dentro de la app y la evaluación con micrófono funcionan cuando el archivo HTML está subido a internet. Aquí puedes guardar canciones, estudiar la letra y abrir YouTube aparte.</div>')
   +seg("lang2",lang2,[["ko","K-pop"],["ja","J-pop"]])
+  +picksCard()
   +card("Mis gustos",(artists(lang2).length?artists(lang2).map((a,i)=>`<div class="item"><div class="hd"><b>${esc(a)}</b><span class="row"><button data-a="find" data-k="${i}">Buscar canciones</button><button class="d" data-a="unfav" data-k="${i}">Quitar</button></span></div></div>`).join(""):`<div class="mut">Agrega los grupos o solistas de ${SL[lang2].n} que te gustan.</div>`)+`<div class="row"><button data-a="ytkey">${keyGet()?"Cambiar clave de YouTube":"Buscar dentro de la app (clave opcional)"}</button></div>`,add("fav","Agregar artista"))
   +card("Mis canciones",list("song"+lang2,songs,s=>`<div class="hd"><b>${esc(s.title)}</b><span class="chip">${esc(s.artist||"")}</span></div><div class="mut">${s.lines.length} líneas · nivel ${s.level||1}${s.best?" · mejor resultado "+s.best+"%":""}</div><div class="row"><button class="p" data-a="practice" data-id="${s.id}">Practicar</button><button data-a="songedit" data-id="${s.id}">Editar</button><button class="d" data-a="del" data-k="song" data-id="${s.id}">Eliminar</button></div>`,"Agrega una canción con su enlace de YouTube y la letra que quieras practicar."),add("songedit","Agregar canción"));
 };
 let lang2="ko";
+/* [idioma, artista, canción, estilo, fuerte, voces, nivel] */
+const CAT=[
+["ko","Stray Kids","God's Menu","energia","bailar","m","difícil"],["ko","SEVENTEEN","Very Nice","energia","bailar","m","media"],["ko","ENHYPEN","Polaroid Love","suave","cantar","m","media"],["ko","DAY6","You Were Beautiful","melodia","cantar","m","media"],["ko","RIIZE","Get A Guitar","melodia","bailar","m","media"],["ko","EXO","Growl","melodia","bailar","m","difícil"],
+["ko","TWICE","Cheer Up","energia","bailar","f","media"],["ko","IU","Blueming","melodia","cantar","f","media"],["ko","NewJeans","Ditto","suave","cantar","f","fácil"],["ko","IVE","Love Dive","melodia","bailar","f","media"],["ko","LE SSERAFIM","Antifragile","energia","bailar","f","difícil"],
+["ja","Mrs. GREEN APPLE","青と夏","energia","cantar","m","difícil"],["ja","Official髭男dism","Pretender","melodia","cantar","m","difícil"],["ja","米津玄師","Lemon","suave","cantar","m","media"],["ja","Snow Man","D.D.","energia","bailar","m","media"],["ja","藤井風","きらり","melodia","cantar","m","media"],
+["ja","NiziU","Make you happy","energia","bailar","f","fácil"],["ja","あいみょん","マリーゴールド","suave","cantar","f","fácil"],["ja","YOASOBI","夜に駆ける","melodia","cantar","f","difícil"],["ja","Perfume","ポリリズム","energia","bailar","f","fácil"]];
+const MINE=["SEVENTEEN","DAY6","NewJeans","米津玄師","NiziU","あいみょん"];
+function picks(){const p=cfg().survey;return CAT.map((c,n)=>({c,n,sc:p?(c[3]===p.style?3:0)+(p.focus==="ambas"||c[4]===p.focus?2:0)+(p.voice==="x"||c[5]===p.voice?2:0)+(p.level==="nuevo"&&c[6]==="difícil"?-2:0):MINE.includes(c[1])?1:0})).filter(x=>x.c[0]===lang2&&x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,p?4:3)}
+function picksCard(){const p=cfg().survey;return card(p?"Recomendados según tu encuesta":"Mi selección para empezar",(p?"":'<div class="mut">Los elegí por ser buenos para practicar. Haz la encuesta para ajustarlos a ti.</div>')+picks().map(({c,n})=>`<div class="item"><div class="hd"><b>${esc(c[1])}</b><span class="chip">nivel ${c[6]}</span></div><div class="mut">Para empezar: ${esc(c[2])}</div><div class="row"><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(c[1]+" "+c[2]+" official MV")}" target="_blank" rel="noopener">Ver en YouTube</a><button data-a="take" data-k="${n}">Me gusta</button></div></div>`).join(""),add("survey",p?"Repetir encuesta":"Hacer encuesta"))}
 function songForm(id,pre){
   const s=id?find("song",id):null;
   const v=s?{...s,orig:s.lines.map(l=>l.o).join("\n"),roman:s.lines.map(l=>l.r).join("\n"),mean:s.lines.map(l=>l.m).join("\n")}:{lang:lang2,...pre};
   form(s?"Editar canción":"Nueva canción",[["title","Canción","text","req"],["artist","Artista"],["lang","Idioma","sel",[["ko","Coreano"],["ja","Japonés"]]],["url","Enlace de YouTube","url","req"],["orig","Letra original, una frase por línea (pégala desde una fuente oficial)","area"],["roman","Letra en tu abecedario (déjalo vacío para generarla)","area"],["mean","Significado en español por línea (opcional)","area"]],v,o=>{
     const a=o.orig.split("\n"),r=o.roman.split("\n"),m=o.mean.split("\n"),lines=[];
-    a.forEach((x,i)=>{x=x.trim();if(!x)return;const old=s?.lines.find(l=>l.o===x);lines.push({o:x,r:(r[i]||"").trim()||romanize(o.lang,x),m:(m[i]||"").trim(),t:old?old.t:null})});
+    const used=new Set();a.forEach((x,i)=>{x=x.trim();const tm=x.match(/^\[(\d+):(\d+(?:\.\d+)?)\]/);x=x.replace(/^(\[[\d:.]+\]\s*)+/,"").trim();if(!x)return;const oi=s?s.lines.findIndex((l,k)=>l.o===x&&!used.has(k)):-1;if(oi>=0)used.add(oi);lines.push({o:x,r:(r[i]||"").trim()||romanize(o.lang,x),m:(m[i]||"").trim(),t:tm?+tm[1]*60+ +tm[2]:oi>=0?s.lines[oi].t:null})});
     if(!ytId(o.url)){info("<h2>No se guardó.</h2><div>El enlace no parece un video de YouTube.</div>");return}
     const{orig,roman,mean,...rest}=o;put("song",{...rest,lines,level:s?.level||1});lang2=o.lang;render()},
-  "En japonés, los kanji no se convierten solos: escribe tú la lectura en la segunda casilla. La romanización automática es aproximada.");
+  "Si tu letra trae tiempos como [00:12.50], se sincroniza sola. En japonés, los kanji no se convierten solos: escribe tú la lectura en la segunda casilla. La romanización automática es aproximada.");
 }
 async function findSongs(i){
   const name=artists(lang2)[i],q=name+" "+(lang2==="ko"?"official MV":"公式 MV"),key=keyGet();
@@ -498,23 +516,32 @@ function openPractice(id){
   box.hidden=false;$("#app").inert=true;$("#tabs").inert=true;document.body.style.overflow="hidden";
   box.innerHTML=`<div><div class="hd"><h2>${esc(s.title)}</h2><button data-p="exit">Terminar</button></div>
   <div id="video">${CAN_EMBED?'<div id="yt"></div>':link(s.url,"Abrir el video en YouTube")}</div>
-  <div class="row" id="lv"></div><div class="card" id="line"></div>
+  <div class="row" id="lv"></div><div class="card" id="line"></div>${CAN_EMBED?'<div class="bar" aria-hidden="true"><i id="prog" style="width:0;transition:none"></i></div>':""}
   <div class="row"><button data-p="prev">Anterior</button><button data-p="next">Siguiente</button>${CAN_EMBED?'<button class="p" data-p="play">Escuchar línea</button><button data-p="slow">Velocidad 0,75</button>':""}</div>
-  ${CAN_EMBED?'<div class="row"><button class="p" data-p="sing">Cantar y revisar palabras</button><button data-p="record">Grabar mi voz</button><button data-p="sync">Sincronizar líneas</button></div><div class="mut">Usa audífonos para que el micrófono no escuche la canción.</div>':""}
-  <div id="result" aria-live="polite"></div></div>`;
+  ${CAN_EMBED?'<div class="row"><button class="p" data-p="sing">Cantar y revisar palabras</button><button data-p="record">Grabar mi voz</button><button data-p="turn">Escuchar y luego cantar</button><button data-p="loop">Repetir línea: no</button><button data-p="sync">Sincronizar líneas</button></div><div class="row"><span class="mut">Si la letra no calza:</span><button data-p="early">Mostrar antes</button><button data-p="late">Mostrar después</button><span class="mut" id="off"></span></div><div class="mut">Usa audífonos para que el micrófono no escuche la canción.</div>':""}
+  <div id="result" aria-live="polite"></div><details><summary>Letra completa (toca una línea)</summary><div id="all" class="navl"></div></details></div>`;
   drawLine();
   if(CAN_EMBED)loadApi().then(()=>{if(!P)return;P.player=new YT.Player("yt",{videoId:ytId(s.url),width:"100%",height:"215",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onError:()=>say("Este video no permite reproducirse fuera de YouTube. Prueba otro enlace."),}});
-    P.timer=setInterval(()=>{const y=P?.player;if(!y?.getCurrentTime)return;const t=y.getCurrentTime();
-      if(P.stopAt!==null&&t>=P.stopAt){y.pauseVideo();P.stopAt=null}
-      else if(P.stopAt===null&&!P.sync&&y.getPlayerState()===1){let k=-1;P.s.lines.forEach((l,i)=>{if(l.t!==null&&l.t<=t)k=i});if(k>=0&&k!==P.i){P.i=k;drawLine()}}},200)}).catch(()=>say("No se pudo cargar YouTube. Revisa tu internet."));
+    P.timer=setInterval(tick,80)}).catch(()=>say("No se pudo cargar YouTube. Revisa tu internet."));
 }
+const at=l=>Math.max(0,l.t+(P.s.off||0));
+function endOf(i){const l=P.s.lines,c=l[i],nx=l.slice(i+1).find(x=>x.t!==null&&x.t>c.t);return nx?at(nx):at(c)+8}
+function tick(){const y=P?.player;if(!y?.getCurrentTime||P.sync)return;const t=y.getCurrentTime(),l=P.s.lines;
+  if(P.stopAt!==null){if(t>=P.stopAt){if(P.loop){y.seekTo(Math.max(0,at(l[P.i])-1.5),true)}else{y.pauseVideo();P.stopAt=null;if(P.turn){P.turn=false;sing()}}}}
+  else if(y.getPlayerState()===1){let k=-1;l.forEach((x,i)=>{if(x.t!==null&&at(x)<=t)k=i});if(k>=0&&k!==P.i){P.i=k;drawLine()}}
+  const c=l[P.i],bar=$("#prog");if(bar&&c&&c.t!==null){const a=at(c);bar.style.width=Math.max(0,Math.min(100,(t-a)/(endOf(P.i)-a)*100))+"%"}
+}
+function playLine(){const y=P.player,c=P.s.lines[P.i];if(!y?.seekTo){say("El video aún está cargando.");return false}if(!c||c.t===null){say("Sincroniza las líneas primero, o usa los controles del video.");return false}
+  stopSR();P.sync=false;P.stopAt=endOf(P.i);y.seekTo(Math.max(0,at(c)-1.5),true);y.playVideo();say("Prepárate, la línea empieza enseguida.");return true}
 const say=t=>{const r=$("#result");if(r)r.innerHTML=`<div class="alert w">${t}</div>`};
 function drawLine(){
   const{s,i}=P,l=s.lines[i],lv=s.level||1;
   $("#lv").innerHTML=[[1,"Mi abecedario"],[2,"Original con ayuda"],[3,"Solo original"]].map(([n,t])=>`<button class="${lv===n?"on":""}" data-p="level" data-k="${n}">${t}</button>`).join("");
   if(!l){$("#line").innerHTML='<div class="mut">Esta canción no tiene letra. Edítala y pega las frases que quieras practicar.</div>';return}
   const big=x=>`<div style="font-size:1.45rem;font-weight:600">${x}</div>`,o=`<span lang="${s.lang}">${esc(l.o)}</span>`;
-  $("#line").innerHTML=`<div class="mut">Línea ${i+1} de ${s.lines.length}${l.t===null?" · sin sincronizar":""}</div>${lv===1?big(esc(l.r))+`<div class="mut">${o}</div>`:big(o)+(lv===2?`<details><summary>Ver ayuda</summary>${esc(l.r)}</details>`:"")}${l.m?`<div class="mut">${esc(l.m)}</div>`:""}`;
+  $("#line").innerHTML=`<div class="mut">Línea ${i+1} de ${s.lines.length}${l.t===null?" · sin sincronizar":""}</div>${lv===1?big(esc(l.r))+`<div class="mut">${o}</div>`:big(o)+(lv===2?`<details><summary>Ver ayuda</summary>${esc(l.r)}</details>`:"")}${l.m?`<div class="mut">${esc(l.m)}</div>`:""}${s.lines[i+1]?`<div class="mut">Sigue: ${esc(lv===1?s.lines[i+1].r:s.lines[i+1].o)}</div>`:""}`;
+  $("#all").innerHTML=s.lines.map((x,k)=>`<button class="${k===i?"on":""}" data-p="go" data-k="${k}">${esc(lv===1?x.r:x.o)}</button>`).join("");
+  const off=$("#off");if(off)off.textContent=s.off?(s.off>0?"+":"")+s.off.toFixed(1)+" s":"";
 }
 const norm=t=>t.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]/gu,"").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
 function similarity(a,b){a=[...norm(a)];b=[...norm(b)];if(!a.length)return 0;let p=Array(b.length+1).fill(0);for(const x of a){const c=[0];b.forEach((y,j)=>c.push(x===y?p[j]+1:Math.max(p[j+1],c[j])));p=c}return Math.round(2*p[b.length]/(a.length+b.length)*100)}
@@ -524,8 +551,8 @@ function sing(){
   if(!l)return;if(!R){say("Este navegador no reconoce voz. Usa Chrome.");return}
   if(P.rec){say("Primero detén la grabación.");return}
   stopSR();P.player?.pauseVideo?.();
-  const sr=new R();P.sr=sr;sr.lang=SL[P.s.lang].code;sr.interimResults=false;let got=false;
-  sr.onresult=e=>{got=true;const heard=e.results[0][0].transcript,sc=similarity(l.o,heard);P.scores.push(sc);
+  const sr=new R();P.sr=sr;sr.lang=SL[P.s.lang].code;sr.interimResults=false;sr.maxAlternatives=5;let got=false;
+  sr.onresult=e=>{got=true;const best=[...e.results[0]].map(a=>[similarity(l.o,a.transcript),a.transcript]).sort((a,b)=>b[0]-a[0])[0],sc=best[0],heard=best[1];P.scores.push(sc);
     say(`<b>${sc}% de las palabras coinciden.</b> ${sc>=85?"Muy cerca.":sc>=60?"Repite las partes que faltan.":"Escucha de nuevo y ve más lento."}<br>Entendió: <span lang="${P.s.lang}">${esc(heard)}</span><br>Esto aproxima tu pronunciación. No mide afinación ni ritmo, y cantando puede fallar.`)};
   sr.onerror=e=>{got=true;say(e.error==="not-allowed"?"Permite el micrófono en el navegador.":"No te pude reconocer ("+esc(e.error)+"). Intenta más claro y sin ruido.")};
   sr.onend=()=>{if(!got)say("No escuché nada. Intenta de nuevo.")};
@@ -542,7 +569,7 @@ function pitchOf(buf,rate){
 function steadiness(f){let pairs=0,ok=0;for(let i=1;i<f.length;i++)if(f[i]&&f[i-1]){pairs++;if(Math.abs(12*Math.log2(f[i]/f[i-1]))<.5)ok++}return pairs<15?null:Math.round(ok/pairs*100)}
 async function record(btn){
   if(P.rec){P.rec.stop();return}
-  try{stopSR();const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!P){stream.getTracks().forEach(t=>t.stop());return}
+  try{stopSR();const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});if(!P){stream.getTracks().forEach(t=>t.stop());return}
     const rec=new MediaRecorder(stream),parts=[];P.rec=rec;rec.ondataavailable=e=>parts.push(e.data);
     rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(!P)return;P.rec=null;btn.textContent="Grabar mi voz";
       const blob=new Blob(parts,{type:rec.mimeType});say("Analizando…");let st=null;
@@ -562,19 +589,26 @@ function exitPractice(){
 }
 box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!P)return;const a=b.dataset.p,y=P.player,l=P.s.lines;
   if(a==="exit")return exitPractice();
-  if(a==="prev"||a==="next"){stopSR();P.i=Math.max(0,Math.min(l.length-1,P.i+(a==="next"?1:-1)));P.stopAt=null;drawLine();$("#result").innerHTML=""}
+  if(a==="prev"||a==="next"){stopSR();P.i=Math.max(0,Math.min(l.length-1,P.i+(a==="next"?1:-1)));P.stopAt=null;P.turn=false;drawLine();$("#result").innerHTML=""}
   if(a==="level"){P.s.level=+b.dataset.k;const cur=find("song",P.s.id);put("song",{...cur,level:P.s.level});drawLine()}
-  if(a==="play"){if(!y?.seekTo)return say("El video aún está cargando.");const c=l[P.i];if(!c||c.t===null)return say("Sincroniza las líneas primero, o usa los controles del video.");const nx=l.slice(P.i+1).find(x=>x.t!==null&&x.t>c.t);P.sync=false;P.stopAt=nx?nx.t:c.t+8;y.seekTo(c.t,true);y.playVideo()}
+  if(a==="play"){P.turn=false;playLine()}
+  if(a==="turn"){if(P.rec)return say("Primero detén la grabación.");P.loop=false;box.querySelector('[data-p="loop"]').textContent="Repetir línea: no";P.turn=playLine()}
+  if(a==="loop"){P.loop=!P.loop;P.turn=false;b.textContent="Repetir línea: "+(P.loop?"sí":"no");if(P.loop)playLine();else P.stopAt=null}
+  if(a==="go"){stopSR();P.i=+b.dataset.k;P.stopAt=null;P.turn=false;drawLine();const c=l[P.i];if(c.t!==null&&y?.seekTo)y.seekTo(at(c),true)}
+  if(a==="early"||a==="late"){P.s.off=Math.round(((P.s.off||0)+(a==="early"?-.2:.2))*10)/10;put("song",{...find("song",P.s.id),off:P.s.off});drawLine()}
   if(a==="slow"){if(!y?.setPlaybackRate)return;const slow=y.getPlaybackRate()===1;y.setPlaybackRate(slow?.75:1);b.textContent=slow?"Velocidad normal":"Velocidad 0,75"}
   if(a==="sing")sing();
   if(a==="record")record(b);
   if(a==="sync"){if(!y?.getCurrentTime||!l.length)return say("Necesitas el video cargado y letra guardada.");
     if(!P.sync){P.sync=true;P.i=0;P.stopAt=null;y.seekTo(0,true);y.playVideo();b.textContent="Marcar: empieza esta línea";drawLine();return say("Toca el botón justo cuando empiece a cantarse la línea que ves.")}
+    if(P.i===0){P.s.off=0;put("song",{...find("song",P.s.id),off:0})}
     l[P.i].t=Math.max(0,Math.round((y.getCurrentTime()-.3)*10)/10);
     if(P.i<l.length-1){P.i++;drawLine()}else{P.sync=false;b.textContent="Sincronizar líneas";y.pauseVideo();say("Líneas sincronizadas.");drawLine()}
     const cur=find("song",P.s.id);put("song",{...cur,lines:l})}
 });
 Object.assign(A,{lang2:k=>{lang2=k;render()},
+  survey:()=>form("¿Qué te gusta?",[["style","El estilo que más disfruto","sel",[["energia","Con mucha energía"],["melodia","Melódico y pegajoso"],["suave","Tranquilo, baladas"]]],["focus","Quiero practicar sobre todo","sel",[["ambas","Cantar y bailar"],["cantar","Cantar"],["bailar","Bailar"]]],["voice","Voces que me acomodan","sel",[["x","Cualquiera"],["m","Masculinas"],["f","Femeninas"]]],["level","Mi nivel cantando en otro idioma","sel",[["nuevo","Recién empiezo"],["algo","Ya he practicado"]]]],cfg().survey||{},v=>setCfg({survey:v})),
+  take:k=>{const c=CAT[+k];setCfg({artists:{...(cfg().artists||{}),[c[0]]:[...new Set([...artists(c[0]),c[1]])]}})},
   fav:()=>form("Artista que me gusta",[["n","Grupo o solista","text","req"]],{},v=>setCfg({artists:{...(cfg().artists||{}),[lang2]:[...new Set([...artists(lang2),v.n])]}})),
   unfav:k=>setCfg({artists:{...(cfg().artists||{}),[lang2]:artists(lang2).filter((_,i)=>i!==+k)}}),
   find:k=>findSongs(+k),
@@ -585,6 +619,10 @@ const showCover=v=>{$("#cover").hidden=!v;$("#app").inert=v;$("#tabs").inert=v;d
 $("#start").addEventListener("click",()=>showCover(false));
 showCover(true);
 boot();
+let installEv=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e});
+A.install=()=>{if(installEv){installEv.prompt();installEv=null}else info('<h2>Instalar la app</h2><div>En Chrome, abre el menú ⋮ y toca "Agregar a la pantalla principal" o "Instalar app". Si ya la instalaste, búscala entre tus aplicaciones.</div>')};
+if(!window.claude&&location.protocol==="https:"&&"serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 
 </body>
