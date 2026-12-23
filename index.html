@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+</head>
+<body>
+<title>Idol Project 2030</title>
+<meta name="claude:search" content="Centro personal de entrenamiento para prepararse como idol de K-pop mientras se estudia. Se registran sesiones de baile, canto, idiomas (coreano, inglés, japonés), talleres, audiciones y gastos, con gráficos y evaluaciones. Panel oscuro o claro, en español.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<style>
+/* layout: sidebar en escritorio, barra inferior en teléfono; una columna de paneles */
+:root{--bg:#f3f1f8;--panel:#fff;--fg:#1b1630;--mut:#675f80;--line:#ddd8ea;--acc:#d6246e;--on:#fff;--aq:#0c7f78;--warn:#9a5b00;--bad:#b3261e;--c1:#d6246e;--c2:#0c8f87;--c3:#6a4fd0;--c4:#b87200;--fd:"Unbounded",system-ui,sans-serif;--fb:"IBM Plex Sans KR",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#100d1c;--panel:#1a1530;--fg:#f0edfa;--mut:#a59dc0;--line:#302950;--acc:#ff5c9d;--on:#190713;--aq:#4fd8cc;--warn:#f0b357;--bad:#ff8379;--c1:#ff5c9d;--c2:#4fd8cc;--c3:#a590ff;--c4:#f0b357;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#100d1c;--panel:#1a1530;--fg:#f0edfa;--mut:#a59dc0;--line:#302950;--acc:#ff5c9d;--on:#190713;--aq:#4fd8cc;--warn:#f0b357;--bad:#ff8379;--c1:#ff5c9d;--c2:#4fd8cc;--c3:#a590ff;--c4:#f0b357;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--fd);line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:1.35rem}h2{font-size:.95rem}h3{font-size:.82rem}
+#app{max-width:1100px;margin:0 auto;padding-block:16px 96px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+#side{display:none}
+main{display:grid;gap:14px;min-width:0;align-content:start;grid-template-columns:minmax(0,1fr)}
+.brand{font-family:var(--fd);font-weight:700;font-size:.8rem;color:var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:.86rem}
+button,.btn{font:600 .86rem var(--fb);background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:38px}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.d{color:var(--bad)}button.on{border-color:var(--acc);color:var(--acc)}
+:focus-visible{outline:2px solid var(--aq);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.item{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.stats{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 1.25rem var(--fd);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--aq)}
+.alert{border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.alert b{margin-right:6px}.alert.w b{color:var(--warn)}.alert.b b{color:var(--bad)}.alert.g b{color:var(--aq)}
+.chip{font-size:.75rem;border:1px solid var(--line);border-radius:20px;padding:1px 9px;color:var(--mut)}
+a{color:var(--aq)}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--mut);font:11px var(--fb)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:.84rem}
+label{display:grid;gap:3px;font-size:.84rem;color:var(--mut)}
+input,select,textarea{font:15px var(--fb);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%;min-width:0}
+input[type=checkbox]{width:20px;height:20px;flex:none}
+.chk{display:flex;gap:9px;align-items:flex-start;color:var(--fg);font-size:.9rem}
+#tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(6px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));z-index:5}
+#tabs button{border:0;padding:6px 2px;font-size:.76rem;min-width:0}
+.navl{display:grid;gap:2px}.navl button{text-align:left;border:0}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(520px,calc(100vw - 24px));max-height:88dvh;padding:16px;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog form{display:grid;gap:11px}
+.glyph{font-size:4rem;text-align:center;line-height:1.3}
+.week{display:grid;gap:6px}
+@media(min-width:850px){#app{grid-template-columns:200px minmax(0,1fr);padding-block:24px 40px}#side{display:grid;gap:12px;align-content:start}#tabs{display:none}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+#cover{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 70% at 80% 0%,color-mix(in srgb,var(--acc) 28%,transparent),transparent 70%),var(--bg);overflow:auto;display:grid;align-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px))}
+#cover>div{width:100%;max-width:520px;margin:auto;display:grid;gap:18px}
+#cover h1{font-size:clamp(2.2rem,12vw,4rem);line-height:1.05}
+#cover h1 span{display:block;color:var(--acc)}
+#cover p{margin:0}
+#cover ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#practice{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#practice>div{max-width:640px;margin:auto;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#video iframe{border:0;border-radius:12px;max-width:100%}
+#start{font:700 1rem var(--fd);min-height:54px}
+</style>
+<section id="cover" aria-labelledby="ct"><div>
+<p class="mut">Tu centro de entrenamiento</p>
+<h1 id="ct">IDOL PROJECT <span>2030</span></h1>
+<p>Entrena, registra y mira con honestidad cuánto estás avanzando, sin dejar de lado la universidad.</p>
+<ul><li class="chip">Baile</li><li class="chip">Canto</li><li class="chip">Coreano</li><li class="chip">Inglés</li><li class="chip">Japonés</li><li class="chip">Escenario</li></ul>
+<button class="p" id="start">Empezar</button>
+<p class="mut">No tienes que ser perfecto para comenzar.</p>
+</div></section>
+<div id="app" inert><nav id="side"></nav><main id="main"><div class="card">Cargando tus datos…</div></main></div>
+<nav id="tabs" inert></nav>
+<section id="practice" hidden></section>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[a,b,c]=String(s).split("-").map(Number);return new Date(a,b-1,c||1)};
+const today=()=>iso(new Date());
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>addD(s,-((pd(s).getDay()+6)%7));
+const diff=(a,b)=>Math.round((pd(a)-pd(b))/864e5);
+const fd=s=>s?pd(s).toLocaleDateString("es-CL",{day:"numeric",month:"short",year:"numeric"}):"";
+const num=v=>Number(v)||0;
+const hrs=m=>(m/60).toLocaleString("es-CL",{maximumFractionDigits:1})+" h";
+const clp=n=>"$"+Math.round(n).toLocaleString("es-CL");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const http=u=>/^https?:\/\//i.test(u||"");
+const link=(u,t)=>http(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${t||"Ver video"}</a>`:(u?esc(u):"");
+
+/* ---------- almacenamiento ---------- */
+let DOCS={},CFG=null,col=null,mode="load",ready=false,saveErr="";
+const LS="idol2030";
+const chains={},pending={};
+const DEF={goals:{baile:60,canto:30,fisica:40,ko:30,en:30,ja:15},examPct:30,exams:{},budget:0,theme:"",age:18,done:{},
+stages:[
+{y:"2027",n:"Fundamentos",t:["Participar en talleres de K-pop","Mejorar técnica de baile","Comenzar entrenamiento vocal","Aprender coreano e inglés","Grabar mis primeros covers","Comenzar a publicar contenido","Construir constancia y seguridad escénica"]},
+{y:"2028",n:"Desarrollo",t:["Mejorar precisión y expresividad en baile","Desarrollar técnica vocal","Participar en presentaciones y grupos","Crear más covers","Mejorar idiomas","Comenzar a preparar audiciones"]},
+{y:"2029",n:"Preparación competitiva",t:["Preparar repertorio de baile y canto","Pedir evaluaciones externas","Grabar material de audición","Revisar convocatorias","Audicionar según edad y perfil"]},
+{y:"2030",n:"Evaluación",t:["Evaluar mi nivel artístico","Revisar resultados de audiciones","Preparar material profesional","Analizar oportunidades en Corea","Evaluar contratos, costos y estudios","Decidir según resultados"]}]};
+const cfg=()=>Object.assign({},DEF,CFG||{},{goals:Object.assign({},DEF.goals,(CFG||{}).goals)});
+const all=k=>Object.entries(DOCS).filter(([id])=>id.startsWith(k+"_")).flatMap(([,d])=>Object.values(d.items||{})).sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
+const find=(k,id)=>all(k).find(r=>r.id===id);
+function persist(docId){
+  const body=()=>docId==="cfg"?CFG:DOCS[docId];
+  if(mode!=="db"){try{localStorage.setItem(LS,JSON.stringify({DOCS,CFG}));saveErr=""}catch(e){saveErr="No se pudo guardar en este navegador. Exporta una copia ahora."}return}
+  pending[docId]=(pending[docId]||0)+1;
+  chains[docId]=(chains[docId]||Promise.resolve()).then(async()=>{
+    try{await col.doc(docId).set(JSON.parse(JSON.stringify(body())));saveErr=""}
+    catch(e){saveErr="El último cambio no se guardó ("+(e.code||"error")+"). Exporta una copia y vuelve a intentarlo."}
+    pending[docId]--;render();
+  });
+}
+const chunk=(k,r)=>{const ex=Object.keys(DOCS).find(d=>d.startsWith(k+"_")&&DOCS[d].items[r.id]);return ex||k+"_"+(r.created||today()).slice(0,7)};
+function put(k,r){if(!r.id){r.id=uid();r.created=today()}const d=chunk(k,r);DOCS[d]={items:{...(DOCS[d]?.items||{}),[r.id]:r}};persist(d);render()}
+function del(k,id){const d=Object.keys(DOCS).find(x=>x.startsWith(k+"_")&&DOCS[x].items[id]);if(!d)return;const it={...DOCS[d].items};delete it[id];DOCS[d]={items:it};persist(d);render()}
+function setCfg(p){CFG={...cfg(),...p};persist("cfg");applyTheme();render()}
+function applyTheme(){const t=cfg().theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme}
+
+async function boot(){
+  const local=()=>{mode="local";try{const j=JSON.parse(localStorage.getItem(LS)||"{}");DOCS=j.DOCS||{};CFG=j.CFG||null}catch(e){}ready=true;applyTheme();render()};
+  let db=null,user=null,id=null;
+  try{if(window.claude?.use){db=await claude.use("db");user=await claude.use("user");id=user&&await user.id()}}catch(e){}
+  if(!db||!id)return local();
+  mode="db";col=db.collection("data/users/"+id);
+  const t=setTimeout(()=>{if(!ready)$("#main").innerHTML='<div class="card">Todavía no puedo conectar con tus datos. Revisa tu internet; seguiré intentando.</div>'},10000);
+  col.onSnapshot(s=>{
+    if(!ready&&s.metadata.fromCache)return;
+    const n={};let c=null;
+    s.docs.forEach(d=>{const v=JSON.parse(JSON.stringify(d.data()));if(d.id==="cfg")c=v;else n[d.id]=v});
+    for(const k in pending)if(pending[k]>0){if(k==="cfg")c=CFG;else n[k]=DOCS[k]}
+    DOCS=n;CFG=c;ready=true;clearTimeout(t);applyTheme();render();
+  },e=>{clearTimeout(t);saveErr="Se perdió la conexión con tus datos ("+e.code+"). Recarga la página.";if(!ready)$("#main").innerHTML='<div class="card">'+esc(saveErr)+'</div>';else render()});
+}
+
+/* ---------- formularios ---------- */
+const dlg=$("#dlg");
+function form(title,fields,vals,onSave,note){
+  const f=fields.map(([k,l,t,o])=>{
+    const v=vals[k]??"",i=`id="f_${k}" name="${k}"`;
+    if(t==="area")return`<label>${l}<textarea ${i} rows="2">${esc(v)}</textarea></label>`;
+    if(t==="check")return`<label class="chk"><input type="checkbox" ${i} ${v?"checked":""}>${l}</label>`;
+    if(t==="sel")return`<label>${l}<select ${i}>${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${esc(a)}" ${a===v?"selected":""}>${esc(b)}</option>`}).join("")}</select></label>`;
+    if(t==="score")return`<label>${l} (1–10, vacío si no lo evaluaste)<input ${i} type="number" min="1" max="10" step="1" value="${esc(v)}">${o?`<span>${o}</span>`:""}</label>`;
+    return`<label>${l}<input ${i} type="${t||"text"}" ${t==="number"?'min="0" step="any" inputmode="decimal"':""} value="${esc(v)}" ${o==="req"?"required":""}></label>`;
+  }).join("");
+  dlg.innerHTML=`<form><h2>${title}</h2>${note?`<div class="alert w">${note}</div>`:""}${f}<div class="row"><button class="p">Guardar</button><button type="button" data-a="close">Cancelar</button></div></form>`;
+  dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const out={...vals};fields.forEach(([k,,t])=>{const el=dlg.querySelector("#f_"+k);out[k]=t==="check"?el.checked:t==="number"||t==="score"?(el.value===""?"":num(el.value)):el.value.trim()});dlg.close();onSave(out)};
+  dlg.showModal();
+}
+function confirmBox(msg,yes){dlg.innerHTML=`<form><h2>${msg}</h2><div class="row"><button class="p">Sí, confirmar</button><button type="button" data-a="close">Cancelar</button></div></form>`;dlg.querySelector("form").onsubmit=e=>{e.preventDefault();dlg.close();yes()};dlg.showModal()}
+function info(html){dlg.innerHTML=`<div style="display:grid;gap:11px">${html}<button data-a="close">Cerrar</button></div>`;dlg.showModal()}
+
+const FEEL=["Bien","Normal","Cansado","Muy cansado","Con dolor o molestia"];
+const DATE=["date","Fecha","date","req"],MIN=["min","Minutos reales","number","req"],FEELF=["feel","¿Cómo me sentí?","sel",FEEL],VID=["video","Enlace al video o audio (YouTube oculto, Drive…)","url"],NOTES=["notes","Qué me costó y qué corregiré","area"];
+const sc=(k,l,h)=>[k,l,"score",h];
+const SKILLS={
+ baile:[["prec","Precisión","3: pierdo pasos · 6: pasos correctos, poco limpios · 9: líneas y ángulos limpios"],["sinc","Sincronización","3: me atraso seguido · 6: sigo el ritmo · 9: acentos exactos"],["memo","Memorización","3: necesito mirar · 6: completa con dudas · 9: completa sin pensar"],["expr","Expresión","3: cara neutra · 6: a ratos · 9: sostenida y acorde"],["ctrl","Control corporal","3: pierdo equilibrio · 6: estable en lo fácil · 9: frenos y transiciones firmes"],["pres","Presencia escénica","3: miro al piso · 6: miro al frente · 9: conecto con quien mira"]],
+ canto:[["afin","Afinación","3: desafino seguido · 6: fallo en partes difíciles · 9: estable toda la canción"],["resp","Respiración","3: corto frases · 6: aguanto casi todas · 9: planificada y sin ruido"],["estab","Estabilidad","3: la voz tiembla · 6: firme en zona cómoda · 9: firme incluso al moverme"],["interp","Interpretación","3: solo canto notas · 6: hay intención · 9: emociona y es coherente"],["pron","Pronunciación","3: cuesta entender · 6: se entiende · 9: natural"],["ctrl","Control vocal","3: sin control de volumen · 6: algunos matices · 9: matices a voluntad"]],
+ idioma:[["voc","Vocabulario","3: palabras sueltas · 6: temas cotidianos · 9: amplio y flexible"],["gram","Gramática","3: frases memorizadas · 6: frases propias simples · 9: pocas faltas"],["esc","Escucha","3: palabras aisladas · 6: idea general si es lento · 9: velocidad natural"],["pron","Pronunciación","3: cuesta entender · 6: se entiende · 9: clara y natural"],["conv","Conversación","3: saludos · 6: conversación corta · 9: fluida"]],
+ escenario:[["conf","Seguridad","3: evito exponerme · 6: lo hago con nervios · 9: me presento tranquilo"],["face","Expresión facial","3: neutra · 6: a ratos · 9: sostenida"],["nerv","Manejo de nervios","3: me bloqueo · 6: me recupero · 9: no afectan el resultado"],["team","Trabajo en equipo","3: me aíslo · 6: cumplo mi parte · 9: ayudo al grupo"]]};
+const AREAS={baile:"Baile",canto:"Canto",ko:"Coreano",en:"Inglés",ja:"Japonés",fisica:"Preparación física",escenario:"Presencia escénica",taller:"Talleres"};
+const skillSet=a=>["ko","en","ja"].includes(a)?SKILLS.idioma:SKILLS[a];
+
+const LANGS={ko:{n:"Coreano",pri:"Prioritario",link:"Elige el estribillo de la canción que practicas en canto, anota 5 palabras en tu banco y pronúncialas antes de cantar.",units:["Hangul: vocales básicas","Hangul: consonantes básicas","Hangul: batchim y vocales compuestas","Saludos y presentación","Partículas 은/는, 이/가, 을/를","Presente cortés -아요/-어요","Números, fechas y horas","Pasado y futuro","Vocabulario de ensayo y audición","Presentarme en una audición en 1 minuto"],fields:["Hangul","Vocabulario","Gramática","Pronunciación","Escucha","Conversación"]},
+en:{n:"Inglés",pri:"Prioritario",link:"Graba una presentación de 30 segundos y explica en inglés qué canción vas a interpretar.",units:["Presentación personal","Presente simple y continuo","Pasado simple","Futuro y planes","Preguntas frecuentes en entrevistas","Sonidos difíciles: th, v/b, i corta y larga","Vocabulario de música y danza","Escucha de entrevistas sin subtítulos","Conversación de 5 minutos","Entrevista de audición simulada"],fields:["Vocabulario","Gramática","Comprensión auditiva","Pronunciación","Conversación"]},
+ja:{n:"Japonés",pri:"Complementario",link:"Complementa el coreano: compara el orden de las frases (ambos ponen el verbo al final) y aprende palabras de una canción japonesa de un grupo que te guste.",units:["Hiragana: filas a–so","Hiragana: filas ta–ho","Hiragana: filas ma–n","Dakuten y combinaciones","Katakana básico","Saludos y presentación","Partículas は, が, を, に","Verbos en forma ます","Números y horas","Escucha de frases cortas"],fields:["Hiragana","Katakana","Vocabulario","Gramática","Comprensión auditiva","Pronunciación","Conversación"]}};
+const z=(c,r)=>c.split(" ").map((x,i)=>[x,r.split(" ")[i]]);
+const KANA_R="a i u e o ka ki ku ke ko sa shi su se so ta chi tsu te to na ni nu ne no ha hi fu he ho ma mi mu me mo ya yu yo ra ri ru re ro wa wo n";
+const SCRIPTS={ko:[["Hangul: vocales",z("ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ","a ya eo yeo o yo u yu eu i")],["Hangul: consonantes",z("ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ","g/k n d/t r/l m b/p s muda/ng j ch k t p h")]],
+ja:[["Hiragana",z("あ い う え お か き く け こ さ し す せ そ た ち つ て と な に ぬ ね の は ひ ふ へ ほ ま み む め も や ゆ よ ら り る れ ろ わ を ん",KANA_R)],["Katakana",z("ア イ ウ エ オ カ キ ク ケ コ サ シ ス セ ソ タ チ ツ テ ト ナ ニ ヌ ネ ノ ハ ヒ フ ヘ ホ マ ミ ム メ モ ヤ ユ ヨ ラ リ ル レ ロ ワ ヲ ン",KANA_R)]]};
+
+/* registros */
+const F={
+ baile:()=>[DATE,["title","Coreografía o canción","text","req"],["artist","Artista"],MIN,["diffi","Dificultad percibida","sel",["Fácil","Media","Difícil"]],["reps","Repeticiones","number"],...SKILLS.baile.map(([k,l])=>sc(k,l)),FEELF,VID,NOTES],
+ canto:()=>[DATE,["title","Canción practicada","text","req"],["artist","Artista"],MIN,["ex","Ejercicios vocales realizados","area"],...SKILLS.canto.map(([k,l])=>sc(k,l)),FEELF,["voz","Sentí fatiga o molestia en la voz","check"],VID,NOTES],
+ lang:l=>[DATE,MIN,["topic","Qué trabajé","sel",LANGS[l].fields],["title","Tema de la sesión"],["words","Palabras nuevas aprendidas","number"],FEELF,NOTES],
+ fisica:()=>[DATE,["title","Actividad","sel",["Fuerza","Resistencia","Movilidad","Equilibrio","Coordinación","Recuperación"]],MIN,FEELF,["sleep","Horas de sueño anoche","number"],NOTES],
+ escenario:()=>[DATE,["title","Qué hice","text","req"],MIN,["before","Nervios antes","score"],["after","Nervios después","score"],FEELF,VID,NOTES]};
+const logs=()=>all("log");
+function logForm(area,r,extra){
+  const l=LANGS[area]?area:null,fl=l?F.lang(l):F[area]();
+  const note=area==="canto"?"No fuerces la voz. Si hay dolor, ronquera o fatiga, detente y descansa. Si dura más de dos semanas, consulta a un especialista.":"";
+  form((r?"Editar":"Registrar")+" · "+AREAS[area],fl,r||{date:today(),feel:"Normal",...extra},v=>put("log",{...v,area}),note);
+}
+const describe=r=>{const s=(skillSet(r.area)||[]).filter(([k])=>r[k]).map(([k,l])=>l+" "+r[k]).join(" · ");
+  return[s,r.ex&&"Ejercicios: "+r.ex,r.words&&r.words+" palabras",r.reps&&r.reps+" repeticiones",r.diffi&&"Dificultad "+r.diffi,r.before&&"Nervios "+r.before+" → "+(r.after||"?"),r.notes].filter(Boolean).map(esc).join("<br>")};
+const btns=(k,id)=>`<div class="row"><button data-a="edit" data-k="${k}" data-id="${id}">Editar</button><button class="d" data-a="del" data-k="${k}" data-id="${id}">Eliminar</button></div>`;
+const more={};
+function list(key,rows,fn,empty){const n=more[key]||8;return rows.length?rows.slice(0,n).map(r=>`<div class="item">${fn(r)}</div>`).join("")+(rows.length>n?`<button data-a="more" data-k="${key}">Ver más (${rows.length-n})</button>`:""):`<div class="mut">${empty}</div>`}
+const card=(t,body,btn)=>`<section class="card"><div class="hd"><h2>${t}</h2>${btn||""}</div>${body}</section>`;
+const add=(a,t,d)=>`<button class="p" data-a="${a}" ${d||""}>${t}</button>`;
+const stat=(v,l)=>`<div class="stat"><b>${v}</b><span class="mut">${l}</span></div>`;
+const logItem=r=>`<div class="hd"><b>${esc(r.title||r.topic||AREAS[r.area])}</b><span class="chip">${fd(r.date)} · ${num(r.min)} min</span></div><div class="mut">${r.artist?esc(r.artist)+" · ":""}${esc(r.feel||"")}${r.voz?" · fatiga vocal":""}</div><div class="mut">${describe(r)}</div>${r.video?"<div>"+link(r.video)+"</div>":""}${btns("log",r.id)}`;
+const history=(area,title)=>card(title||"Historial",list("h"+area,logs().filter(r=>r.area===area),logItem,"Aún no hay sesiones. Registra la primera para tener tu punto de partida."),add("log","Registrar sesión",`data-k="${area}"`));
+function compare(rows){
+  const g={};[...rows].reverse().filter(r=>r.video).forEach(r=>{const k=(r.title||"").toLowerCase();(g[k]=g[k]||[]).push(r)});
+  const p=Object.values(g).filter(a=>a.length>1);
+  return p.length?p.map(a=>`<div class="item"><b>${esc(a[0].title)}</b><div class="row"><span>${link(a[0].video,"Primera: "+fd(a[0].date))}</span><span>${link(a.at(-1).video,"Última: "+fd(a.at(-1).date))}</span></div></div>`).join(""):`<div class="mut">Guarda dos grabaciones con el mismo nombre de canción y aquí aparecerán la primera y la última para compararlas.</div>`;
+}
+
+/* ---------- cálculo ---------- */
+const exam=w=>!!cfg().exams[w];
+const goal=(a,w)=>Math.round(num(cfg().goals[a])*(exam(w)?cfg().examPct/100:1));
+const GA=["baile","canto","fisica","ko","en","ja"];
+const minutes=(a,from,to)=>logs().filter(r=>r.area===a&&r.date>=from&&r.date<=to).reduce((s,r)=>s+num(r.min),0);
+function compliance(w){let g=0,d=0;GA.forEach(a=>{const t=goal(a,w);g+=t;d+=Math.min(t,minutes(a,w,addD(w,6)))});return g?Math.round(d/g*100):null}
+const firstDate=()=>logs().reduce((m,r)=>!m||r.date<m?r.date:m,"");
+function pastWeeks(n){const f=firstDate(),out=[];if(!f)return out;let w=addD(monday(today()),-7);while(out.length<n&&w>=monday(f)){out.push(w);w=addD(w,-7)}return out}
+function coach(){
+  const a=[],L=logs(),t=today(),f=firstDate();
+  const push=(c,h,m)=>a.push(`<div class="alert ${c}"><b>${h}</b>${m}</div>`);
+  if(!f){push("g","Sin datos aún.","No puedo evaluar nada todavía. Registra tus sesiones y haz una evaluación inicial en Evaluaciones.");}
+  const recent=L.filter(r=>diff(t,r.date)<=7&&diff(t,r.date)>=0);
+  if(recent.some(r=>r.feel==="Con dolor o molestia"))push("b","Descansa.","Registraste dolor o molestia en los últimos 7 días. No entrenes la zona afectada; si persiste, consulta a un profesional.");
+  if(recent.some(r=>r.voz&&diff(t,r.date)<=3))push("b","Cuida la voz.","Hubo fatiga vocal en los últimos 3 días. Descansa antes de volver a cantar fuerte.");
+  if(recent.filter(r=>/cansado/i.test(r.feel||"")).length>=3)push("w","Posible sobrecarga.","Tres o más sesiones con cansancio esta semana. Baja la carga y duerme.");
+  if(f&&diff(t,f)>=14)GA.forEach(k=>{if(!num(cfg().goals[k]))return;const last=L.find(r=>(r.area===k||(k==="baile"&&r.area==="taller"&&r.att))&&r.date<=t);if(!last||diff(t,last.date)>=14)push("w",AREAS[k]+":",last?`llevas ${diff(t,last.date)} días sin registrarlo. Agenda una sesión corta o baja su meta.`:"tiene meta semanal y nunca lo has registrado. Lo estás evitando o la meta sobra.")});
+  const w=pastWeeks(3).map(x=>({w:x,c:compliance(x)})).filter(x=>x.c!==null&&!exam(x.w));
+  if(w.length>=2&&w[0].c<50&&w[1].c<50)push("w","Metas incumplidas.",`Las últimas semanas cumpliste ${w[1].c}% y ${w[0].c}%. Reduce las metas a algo que sí puedas sostener.`);
+  if(w.length>=3&&w.every(x=>x.c>=90))push("g","Constancia real.","Tres semanas sobre 90%. Si la universidad lo permite, sube una sola meta en 10 a 15 minutos.");
+  if(exam(monday(t)))push("g","Semana de exámenes.",`Tus metas están al ${cfg().examPct}%. Primero la universidad y el sueño.`);
+  Object.keys(AREAS).forEach(k=>{if(!skillSet(k))return;const e=all("eval").filter(x=>x.area===k);if(e.length>1){const d=avg(e[0],k)-avg(e[1],k);if(d<=-.5)push("w",AREAS[k]+" bajó:",`${avg(e[1],k).toFixed(1)} → ${avg(e[0],k).toFixed(1)}. Revisa qué criterio cayó antes de sumar horas.`);else if(d>=.5)push("g",AREAS[k]+" subió:",`${d.toFixed(1)} puntos según tu evaluación. Confírmalo comparando grabaciones.`)}else if(!e.length&&L.filter(r=>r.area===k).length>=3)push("w",AREAS[k]+":",`tienes práctica registrada, pero ninguna evaluación. Las horas no demuestran mejora.`)});
+  const le=all("eval")[0];if(le&&diff(t,le.date)>35)push("w","Evaluación pendiente.","Pasó más de un mes desde la última.");
+  all("goal").filter(g=>g.status==="Pendiente"&&g.due&&g.due<t).forEach(g=>push("w","Objetivo vencido:",esc(g.title)+". Márcalo como no cumplido o ponle una fecha realista."));
+  all("aud").filter(x=>x.close&&x.close>=t&&diff(x.close,t)<=21&&["Por revisar","Preparando"].includes(x.status)).forEach(x=>push("w","Audición:",`${esc(x.agency)} cierra en ${diff(x.close,t)} días.`));
+  return a.join("")||'<div class="mut">Sin alertas con los datos actuales.</div>';
+}
+function avg(e,k){const v=skillSet(k).map(([s])=>e[s]).filter(x=>x!==""&&x!=null).map(Number);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}
+function months(n){const d=new Date();return[...Array(n)].map((_,i)=>{const x=new Date(d.getFullYear(),d.getMonth()-(n-1-i),1);return x.getFullYear()+"-"+pad(x.getMonth()+1)})}
+const mName=m=>pd(m+"-01").toLocaleDateString("es-CL",{month:"short"}).replace(".","");
+const COL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)"];
+const GROUPS=[["Baile",["baile","taller"]],["Canto",["canto"]],["Idiomas",["ko","en","ja"]],["Físico y escena",["fisica","escenario"]]];
+function hoursChart(){
+  const ms=months(6),L=logs(),data=ms.map(m=>GROUPS.map(([,a])=>L.filter(r=>r.date.startsWith(m)&&a.includes(r.area)).reduce((s,r)=>s+num(r.min),0)/60));
+  const max=Math.max(1,Math.ceil(Math.max(...data.map(d=>d.reduce((a,b)=>a+b,0)))));
+  let s=`<svg viewBox="0 0 360 180" role="img" aria-label="Horas por mes">`;
+  [0,max/2,max].forEach(v=>{const y=155-v/max*140;s+=`<line x1="32" x2="356" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="0" y="${y+4}">${+v.toFixed(1)}h</text>`});
+  data.forEach((d,i)=>{let y=155;d.forEach((v,j)=>{const h=v/max*140;y-=h;if(h)s+=`<rect x="${44+i*53}" y="${y}" width="28" height="${h}" fill="${COL[j]}"/>`});s+=`<text x="${58+i*53}" y="172" text-anchor="middle">${mName(ms[i])}</text>`});
+  return s+`</svg><div class="row">${GROUPS.map(([n],i)=>`<span class="chip"><span style="color:${COL[i]}">■</span> ${n}</span>`).join("")}</div>`;
+}
+function evalChart(k){
+  const e=all("eval").filter(x=>x.area===k).reverse().slice(-8);
+  if(!e.length)return'<div class="mut">Sin evaluaciones de esta área.</div>';
+  const X=i=>e.length===1?190:36+i*(300/(e.length-1)),Y=v=>140-(v-1)/9*125;
+  let s=`<svg viewBox="0 0 360 165" role="img" aria-label="Promedio de evaluaciones">`;
+  [1,4,7,10].forEach(v=>s+=`<line x1="24" x2="356" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="2" y="${Y(v)+4}">${v}</text>`);
+  s+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${e.map((x,i)=>X(i)+","+Y(avg(x,k))).join(" ")}"/>`;
+  e.forEach((x,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(avg(x,k))}" r="4" fill="var(--acc)"/><text x="${X(i)}" y="${Y(avg(x,k))-8}" text-anchor="middle">${avg(x,k).toFixed(1)}</text><text x="${X(i)}" y="160" text-anchor="middle">${mName(x.date.slice(0,7))}</text>`});
+  return s+"</svg>";
+}
+/* ---------- vistas ---------- */
+let page="inicio",lang="ko",evalArea="baile",calMode="semana",calRef=today(),script=null;
+const PAGES=[["inicio","Inicio"],["progreso","Mi progreso"],["baile","Baile"],["canto","Canto"],["canciones","Practicar canciones"],["idiomas","Idiomas"],["fisica","Preparación física"],["escena","Presencia escénica"],["talleres","Talleres"],["youtube","YouTube y covers"],["audiciones","Audiciones"],["finanzas","Finanzas"],["calendario","Calendario"],["evaluaciones","Evaluaciones"],["config","Configuración"]];
+const covers=()=>all("vid").filter(v=>v.status==="Publicado"||v.status==="Grabado");
+const shows=()=>logs().filter(r=>r.area==="taller"&&r.show).length+all("vid").filter(v=>v.type==="Presentación").length;
+const seg=(a,cur,opts)=>`<div class="row">${opts.map(([k,l])=>`<button class="${k===cur?"on":""}" data-a="${a}" data-k="${k}">${l}</button>`).join("")}</div>`;
+
+function weekCard(){
+  const w=monday(today()),c=compliance(w);
+  return card("Esta semana"+(c===null?"":" · "+c+"%"),GA.map(a=>{const g=goal(a,w),d=minutes(a,w,addD(w,6));return`<div><div class="hd"><span>${AREAS[a]}</span><span class="mut">${d} / ${g} min</span></div><div class="bar"><i style="width:${g?Math.min(100,d/g*100):0}%"></i></div></div>`}).join("")+`<div class="row"><button data-a="exam" class="${exam(w)?"on":""}">${exam(w)?"Quitar semana de exámenes":"Marcar semana de exámenes"}</button><button data-a="goals">Cambiar metas</button></div>`);
+}
+const quick=()=>card("Registrar ahora",`<div class="row">${["baile","canto","ko","en","ja","fisica","escenario"].map(a=>`<button data-a="log" data-k="${a}">${AREAS[a]}</button>`).join("")}</div>`);
+function nextEvents(){
+  const t=today(),up=[];for(let i=0;i<14&&up.length<5;i++){const d=addD(t,i);eventsOn(d).filter(e=>!isDone(e,d)).forEach(e=>up.push([d,e]))}
+  return card("Lo que viene",up.length?up.slice(0,5).map(([d,e])=>`<div class="item"><div class="hd"><span>${esc(e.title)}</span><span class="chip">${fd(d)} ${esc(e.time||"")}</span></div></div>`).join(""):'<div class="mut">Nada agendado. Agrega un bloque en Calendario.</div>',add("ev","Agendar"));
+}
+const V={};
+V.inicio=()=>{
+  const y=today().slice(0,4),st=cfg().stages,s=st.find(x=>x.y===y);
+  const first=!logs().length?card("Empieza aquí",`<div>1. Haz tu evaluación inicial de baile y canto.<br>2. Registra tu primera sesión, aunque sea de 10 minutos.<br>3. Agenda tu semana en Calendario.</div><div class="row"><button class="p" data-a="eval">Evaluación inicial</button></div>`):"";
+  return first+weekCard()+card("Seguimiento",coach())+quick()+nextEvents()+card(s?`Etapa ${s.y}: ${esc(s.n)}`:"Antes de la etapa 1",s?stageList(st.indexOf(s)):`<div class="mut">Fundamentos comienza en 2027. Puedes registrar desde hoy para tener una línea base. Si aparece una audición oficial compatible, anótala sin esperar.</div>`);
+};
+const stageList=i=>{const c=cfg();return c.stages[i].t.map((t,j)=>`<label class="chk"><input type="checkbox" data-c="stage" data-id="${c.stages[i].y}:${esc(t)}" ${c.done[c.stages[i].y+":"+t]?"checked":""}>${esc(t)}</label>`).join("")};
+
+V.progreso=()=>{
+  const L=logs(),sum=a=>L.filter(r=>a.includes(r.area)).reduce((s,r)=>s+num(r.min),0),w=pastWeeks(8).map(compliance).filter(x=>x!==null),cur=today().slice(0,7),f=firstDate().slice(0,7);
+  const mo=m=>{const r=L.filter(x=>x.date.startsWith(m));return[hrs(r.reduce((s,x)=>s+num(x.min),0)),r.length,new Set(r.map(x=>x.date)).size]};
+  const cmp=f?`<div class="scroll"><table><tr><th></th><th>Primer mes (${mName(f)} ${f.slice(0,4)})</th><th>Mes actual</th></tr>${["Horas","Sesiones","Días activos"].map((n,i)=>`<tr><td>${n}</td><td>${mo(f)[i]}</td><td>${mo(cur)[i]}</td></tr>`).join("")}</table></div>`:'<div class="mut">Sin sesiones todavía.</div>';
+  const evs=Object.keys(AREAS).filter(skillSet).map(k=>{const e=all("eval").filter(x=>x.area===k);if(!e.length)return"";const a=avg(e.at(-1),k),b=avg(e[0],k);return`<tr><td>${AREAS[k]}</td><td>${a.toFixed(1)}</td><td>${b.toFixed(1)}</td><td>${e.length>1?(b-a>0?"+":"")+(b-a).toFixed(1):"—"}</td></tr>`}).join("");
+  const chor=all("chor").filter(c=>c.status==="Terminada").length;
+  return`<div class="stats">${stat(hrs(L.reduce((s,r)=>s+num(r.min),0)),"Entrenamiento y estudio")}${stat(hrs(sum(["baile","taller"])),"Baile y talleres")}${stat(hrs(sum(["canto"])),"Canto")}${stat(hrs(sum(["ko","en","ja"])),"Idiomas")}${stat(L.length,"Sesiones")}${stat(w.length?Math.round(w.reduce((a,b)=>a+b,0)/w.length)+"%":"—","Cumplimiento (semanas cerradas)")}${stat(new Set(L.map(r=>r.date)).size,"Días activos")}${stat(chor,"Coreografías aprendidas")}${stat(covers().length,"Covers terminados")}${stat(shows(),"Presentaciones")}</div>`
+  +card("1. Actividad realizada",hoursChart()+cmp)
+  +card("2. Habilidad evaluada",seg("evarea",evalArea,Object.keys(AREAS).filter(skillSet).map(k=>[k,AREAS[k]]))+evalChart(evalArea)+(evs?`<div class="scroll"><table><tr><th>Área</th><th>Primera</th><th>Última</th><th>Cambio</th></tr>${evs}</table></div>`:""))
+  +card("3. Resultados y objetivos",list("goal",all("goal"),g=>`<div class="hd"><b>${esc(g.title)}</b><span class="chip">${esc(g.status)}</span></div><div class="mut">Meta: ${esc(g.target||"sin definir")}${g.due?" · plazo "+fd(g.due):""}${g.result?"<br>Resultado real: "+esc(g.result):""}</div>${btns("goal",g.id)}`,"Define un objetivo comprobable, por ejemplo terminar un cover completo antes de una fecha."),add("goal","Nuevo objetivo"))
+  +card("Primera y última grabación",compare(L));
+};
+V.baile=()=>card("Coreografías",list("chor",all("chor"),c=>`<div class="hd"><b>${esc(c.title)}</b><span class="chip">${esc(c.status)}</span></div><div class="mut">${esc(c.artist||"")} ${esc(c.notes||"")}</div>${link(c.video,"Video de referencia")}${btns("chor",c.id)}`,"Agrega las que quieres aprender."),add("chor","Agregar"))+history("baile")+card("Compara tu evolución",compare(logs().filter(r=>r.area==="baile")));
+V.canto=()=>`<div class="alert w"><b>Tu voz primero.</b>No fuerces. Calienta antes, bebe agua y detente ante dolor, ronquera o fatiga.</div>`+card("Rutina base de 15 minutos",`<div>3 min: respiración baja y salida de aire en "sss" pareja.<br>4 min: vibración de labios en escalas cómodas.<br>3 min: humming y vocales sin subir el volumen.<br>5 min: una frase difícil de tu canción. Grábala y escúchala.</div>`)+history("canto")+card("Compara tus grabaciones",compare(logs().filter(r=>r.area==="canto")));
+
+V.idiomas=()=>{
+  const c=cfg(),l=LANGS[lang],w=monday(today()),words=all("voc").filter(v=>v.lang===lang),due=words.filter(v=>!v.next||v.next<=today()),done=l.units.concat((c.units||{})[lang]||[]);
+  const rows=logs().filter(r=>r.area===lang);
+  return card("Plan conjunto semanal",`<div class="scroll"><table><tr><th>Idioma</th><th>Rol</th><th>Hecho / meta</th></tr>${["ko","en","ja"].map(k=>`<tr><td>${LANGS[k].n}</td><td>${LANGS[k].pri}</td><td>${minutes(k,w,addD(w,6))} / ${goal(k,w)} min</td></tr>`).join("")}</table></div><div class="mut">Sugerencia: coreano dos bloques de 15 min, inglés dos de 15 y japonés uno de 15 en otro día, para no mezclar escrituras nuevas.</div>`)
+  +seg("lang",lang,[["ko","Coreano"],["en","Inglés"],["ja","Japonés"]])
+  +card(`${l.n}: plan propio`,`<div class="mut">${done.filter(u=>c.done[lang+":"+u]).length} de ${done.length} temas completados</div>${done.map(u=>`<label class="chk"><input type="checkbox" data-c="stage" data-id="${lang}:${esc(u)}" ${c.done[lang+":"+u]?"checked":""}>${esc(u)}</label>`).join("")}<div class="alert g"><b>Conecta con tu meta.</b>${l.link}</div>`,`<button data-a="unit">Agregar tema</button>`)
+  +card("Banco de palabras",`<div class="mut">${words.length} guardadas · ${due.length} para repasar hoy</div><div class="row"><button class="p" data-a="review" ${due.length?"":"disabled"}>Repasar</button><button data-a="voc">Agregar palabra</button></div>`+list("voc"+lang,words,v=>`<div class="hd"><b lang="${lang}">${esc(v.word)}</b><span>${esc(v.meaning)}</span></div><div class="mut">${esc(v.reading||"")}${v.song?" · de "+esc(v.song):""}</div>${btns("voc",v.id)}`,"Guarda palabras de tus canciones o clases."))
+  +(SCRIPTS[lang]?card("Practicar escritura",`<div class="row">${SCRIPTS[lang].map(([n],i)=>`<button data-a="script" data-k="${i}">${n}</button>`).join("")}</div><div class="mut">Ves un carácter, piensas su sonido y lo compruebas. La romanización es aproximada.</div>`):"")
+  +card("Sesiones",list("h"+lang,rows,logItem,"Sin sesiones de "+l.n+"."),add("log","Registrar sesión",`data-k="${lang}"`));
+};
+function quizScript(i){const set=SCRIPTS[lang][i][1];let q=[...set].sort(()=>Math.random()-.5).slice(0,10),n=0,ok=0;
+  const step=shown=>{if(n>=q.length){info(`<h2>${ok} de ${q.length}</h2><div class="mut">Registra los minutos como sesión para que cuenten.</div>`);return}
+    dlg.innerHTML=`<div style="display:grid;gap:10px"><div class="mut">${n+1} / ${q.length}</div><div class="glyph" lang="${lang}">${q[n][0]}</div>${shown?`<h2 style="text-align:center">${q[n][1]}</h2><div class="row"><button class="p" id="y">La sabía</button><button id="no">No la sabía</button></div>`:'<button class="p" id="see">Ver sonido</button>'}<button data-a="close">Salir</button></div>`;
+    if(shown){$("#y").onclick=()=>{ok++;n++;step()};$("#no").onclick=()=>{q.push(q[n]);if(q.length>20)q.pop();n++;step()}}else $("#see").onclick=()=>step(true)};
+  step();dlg.showModal()}
+function review(){let q=all("voc").filter(v=>v.lang===lang&&(!v.next||v.next<=today())),n=0;
+  const step=shown=>{if(n>=q.length){info("<h2>Repaso terminado</h2>");return}const v=q[n];
+    dlg.innerHTML=`<div style="display:grid;gap:10px"><div class="mut">${n+1} / ${q.length}</div><div class="glyph" style="font-size:2rem" lang="${lang}">${esc(v.word)}</div>${shown?`<h2 style="text-align:center">${esc(v.meaning)}</h2><div class="mut" style="text-align:center">${esc(v.reading||"")}</div><div class="row"><button class="p" id="y">La sabía</button><button id="no">No la sabía</button></div>`:'<button class="p" id="see">Ver significado</button>'}<button data-a="close">Salir</button></div>`;
+    const grade=k=>{const box=k?Math.min(5,num(v.box)+1):0;put("voc",{...v,box,next:addD(today(),[1,2,4,7,15,30][box])});n++;step()};
+    if(shown){$("#y").onclick=()=>grade(true);$("#no").onclick=()=>grade(false)}else $("#see").onclick=()=>step(true)};
+  step();dlg.showModal()}
+
+V.fisica=()=>card("Rutina de fuerza, 2 veces por semana",`<div class="mut">Sin equipo. Deja al menos un día entre ambas. El objetivo es rendir y prevenir lesiones, no cambiar tu cuerpo.</div><div>Calentamiento, 5 min<br>Sentadillas, 2 × 8–12<br>Flexiones en pared, mesa firme o suelo, 2 × 6–10<br>Puente de glúteos, 2 × 10–12<br>Plancha, 2 × 15–30 s<br>Bird-dog, 2 × 6 por lado<br>Equilibrio en un pie, 2 × 30 s por lado<br>Elongación suave, 5 min</div><div class="mut">Sube repeticiones solo si la técnica sigue limpia. Si algo duele, para.</div>`)+history("fisica");
+const CH=["Bailar 1 minuto frente al espejo mirando tu cara","Grabarte y ver el video completo sin borrarlo","Mostrar un video a una persona de confianza","Bailar un fragmento frente a un amigo","Cantar una estrofa frente a una persona","Practicar en el taller en primera fila","Publicar un cover","Presentarte con el grupo frente a público","Hacer una presentación solista corta"];
+V.escena=()=>card("Desafíos progresivos",`<div class="mut">Avanza a tu ritmo. Puedes quedarte en un nivel o saltarte uno que te haga sentir inseguro.</div>`+CH.map((t,i)=>`<label class="chk"><input type="checkbox" data-c="stage" data-id="ch:${i}" ${cfg().done["ch:"+i]?"checked":""}>${i+1}. ${t}</label>`).join(""))+history("escenario");
+
+const wsF=[["name","Nombre del taller","text","req"],["place","Lugar"],["day","Día y horario"],["notes","Notas","area"]];
+const attF=()=>[DATE,["ws","Taller","sel",[...all("ws").map(w=>w.name),"Otro"]],["title","Coreografía grupal o tema","text","req"],MIN,["att","Asistí","check"],["show","Hubo presentación o competencia","check"],["part","Mi participación","score"],["learn","Qué aprendí","area"],["next","Objetivo para la próxima clase","area"],FEELF,VID,NOTES];
+function attForm(r){form("Clase de taller",attF(),r||{date:today(),att:true,feel:"Normal"},v=>put("log",{...v,area:"taller",min:v.att?v.min:0}))}
+V.talleres=()=>{const L=logs().filter(r=>r.area==="taller"),nx=L.find(r=>r.next);
+  return(nx?`<div class="alert g"><b>Próxima clase:</b>${esc(nx.next)}</div>`:"")+card("Mis talleres",list("ws",all("ws"),w=>`<b>${esc(w.name)}</b><div class="mut">${esc([w.place,w.day,w.notes].filter(Boolean).join(" · "))}</div>${btns("ws",w.id)}`,"Agrega tu taller de K-pop cuando confirmes su nombre y horario."),add("ws","Agregar taller"))
+  +card("Asistencia y clases",`<div class="mut">${L.filter(r=>r.att).length} asistencias de ${L.length} clases registradas</div>`+list("att",L,r=>`<div class="hd"><b>${esc(r.title)}</b><span class="chip">${fd(r.date)} · ${r.att?"Asistí":"Falté"}</span></div><div class="mut">${esc(r.ws)}${r.part?" · participación "+r.part+"/10":""}${r.show?" · presentación":""}</div><div class="mut">${[r.learn&&"Aprendí: "+r.learn,r.next&&"Objetivo: "+r.next,r.notes].filter(Boolean).map(esc).join("<br>")}</div>${link(r.video)}${btns("log",r.id)}`,"Sin clases registradas."),add("att","Registrar clase"))};
+
+const vidF=[["title","Título o idea","text","req"],["type","Tipo","sel",["Dance cover","Vocal cover","Video de progreso","Presentación","Comparación"]],["status","Estado","sel",["Idea","Planificado","Grabado","Publicado"]],["date","Fecha de grabación planificada","date"],["pub","Fecha de publicación","date"],["video","Enlace","url"],["views","Visualizaciones","number"],["comments","Comentarios","number"],["improve","Qué puedo mejorar","area"]];
+V.youtube=()=>{const last=t=>all("vid").filter(v=>v.type===t&&v.status==="Publicado"&&v.pub).map(v=>v.pub).sort().at(-1);
+  const fr=[["Dance cover",60,"cada 1–2 meses"],["Vocal cover",90,"cada 2–3 meses"],["Video de progreso",31,"cada mes"]].map(([t,d,f])=>{const l=last(t);return`<div class="hd"><span>${t} <span class="mut">(${f})</span></span><span class="chip">${l?(diff(today(),l)>d?"Atrasado · ":"Al día · ")+fd(l):"Sin publicar aún"}</span></div>`}).join("");
+  return card("Ritmo orientativo",fr+'<div class="mut">Publicar es opcional mientras ganas confianza. Las visualizaciones no miden tu talento.</div>')+card("Portafolio",list("vid",all("vid"),v=>`<div class="hd"><b>${esc(v.title)}</b><span class="chip">${esc(v.type)} · ${esc(v.status)}</span></div><div class="mut">${v.date?"Grabación "+fd(v.date):""} ${v.pub?"· Publicado "+fd(v.pub):""} ${v.views!==""&&v.views!=null?"· "+v.views+" vistas":""} ${v.comments?"· "+v.comments+" comentarios":""}<br>${esc(v.improve||"")}</div>${link(v.video)}${btns("vid",v.id)}`,"Anota tu primera idea de video."),add("vid","Agregar"))};
+const audF=[["agency","Agencia","text","req"],["title","Convocatoria","text","req"],["open","Fecha de apertura","date"],["close","Fecha límite","date"],["ageMin","Edad mínima","number"],["ageMax","Edad máxima","number"],["nat","Nacionalidades aceptadas"],["cat","Categoría (baile, voz, rap…)"],["req","Requisitos","area"],["material","Material solicitado","area"],["status","Estado","sel",["Por revisar","Preparando","Postulado","Siguiente etapa","Cerrada"]],["result","Resultado","sel",["Sin respuesta","No seleccionado","Avancé","Aceptado"]],["url","Enlace oficial","url"],["official","Verifiqué que viene de un canal oficial de la agencia","check"]];
+V.audiciones=()=>`<div class="alert b"><b>Cuidado con estafas.</b>Desconfía si piden pagos por audicionar, prometen contrato o debut, presionan para decidir o escriben desde cuentas no oficiales. No envíes documentos ni dinero sin verificar en el sitio de la agencia.</div><div class="mut">No hay convocatorias precargadas: copia los datos desde la página oficial. Una aceptación no garantiza ser trainee ni debutar.</div>`+card("Convocatorias",list("aud",all("aud").sort((a,b)=>(a.close||"9").localeCompare(b.close||"9")),a=>{const age=cfg().age,out=(a.ageMin&&age<a.ageMin)||(a.ageMax&&age>a.ageMax);return`<div class="hd"><b>${esc(a.agency)}: ${esc(a.title)}</b><span class="chip">${esc(a.status)}</span></div><div class="mut">${a.close?(a.close<today()?"Cerró ":"Cierra ")+fd(a.close):"Sin fecha límite"}${out?" · tu edad ("+age+") queda fuera del rango":""}${a.official?" · verificada":" · sin verificar"} · ${esc(a.result)}<br>${[a.open&&"Abre "+fd(a.open),a.nat&&"Nacionalidades: "+a.nat,a.cat,a.req&&"Requisitos: "+a.req,a.material&&"Material: "+a.material].filter(Boolean).map(esc).join("<br>")}</div>${link(a.url,"Sitio de la convocatoria")}${btns("aud",a.id)}`},"Sin convocatorias. Si encuentras una compatible, regístrala aunque sea antes de 2029."),add("aud","Agregar"));
+const CATS=["Clases","Transporte","Equipamiento","Grabaciones","Cursos","Otros"];
+const expF=[DATE,["title","Detalle","text","req"],["cat","Categoría","sel",CATS],["amount","Monto en pesos (CLP)","number","req"],["use","¿Para qué me sirve?","area"]];
+V.finanzas=()=>{const E=all("exp"),m=today().slice(0,7),y=m.slice(0,4),s=a=>a.reduce((t,x)=>t+num(x.amount),0),mt=s(E.filter(x=>x.date.startsWith(m))),yr=E.filter(x=>x.date.startsWith(y)),b=num(cfg().budget);
+  return`<div class="stats">${stat(clp(mt),"Este mes")}${stat(clp(s(yr)),"Este año")}${stat(clp(b),"Presupuesto mensual")}${stat(clp(b-mt),"Disponible")}</div>`+(mt>b?'<div class="alert b"><b>Sobre el presupuesto.</b>No gastes dinero que no tienes. Busca una alternativa gratuita.</div>':"")+card("Por categoría (año)",CATS.map(c=>{const v=s(yr.filter(x=>x.cat===c));return`<div><div class="hd"><span>${c}</span><span class="mut">${clp(v)}</span></div><div class="bar"><i style="width:${s(yr)?v/s(yr)*100:0}%"></i></div></div>`}).join(""),`<button data-a="budget">Cambiar presupuesto</button>`)+card("Gastos",list("exp",E,x=>`<div class="hd"><b>${esc(x.title)}</b><span>${clp(x.amount)}</span></div><div class="mut">${fd(x.date)} · ${esc(x.cat)} ${esc(x.use||"")}</div>${btns("exp",x.id)}`,"Sin gastos registrados."),add("exp","Registrar gasto"))};
+
+const EVT=["Universidad","Taller","Baile","Canto","Idiomas","Preparación física","Descanso","Grabación","Tarea pendiente"];
+const evF=[["title","Actividad","text","req"],["cat","Tipo","sel",EVT],DATE,["time","Hora","time"],["min","Duración (min)","number"],["weekly","Se repite cada semana","check"],["remind","Recordatorio (minutos antes, al exportar)","number"]];
+const eventsOn=d=>all("ev").filter(e=>e.weekly?d>=e.date&&pd(d).getDay()===pd(e.date).getDay():e.date===d).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+const isDone=(e,d)=>(e.doneOn||[]).includes(d);
+const dayBlock=d=>`<div class="item"><div class="hd"><h3>${pd(d).toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"short"})}</h3><button data-a="ev" data-k="${d}" aria-label="Agregar el ${fd(d)}">+</button></div>${eventsOn(d).map(e=>`<div class="hd"><label class="chk"><input type="checkbox" data-c="evdone" data-id="${e.id}" data-d="${d}" ${isDone(e,d)?"checked":""}><span>${esc(e.time||"")} ${esc(e.title)} <span class="mut">· ${esc(e.cat)}</span></span></label><span class="row"><button data-a="edit" data-k="ev" data-id="${e.id}">Editar</button><button class="d" data-a="del" data-k="ev" data-id="${e.id}">Eliminar</button></span></div>`).join("")}</div>`;
+V.calendario=()=>{let body;
+  const late=all("ev").filter(e=>e.cat==="Tarea pendiente"&&!e.weekly&&e.date<today()&&!isDone(e,e.date));
+  if(calMode==="semana"){const w=monday(calRef);body=(exam(w)?'<div class="alert g"><b>Exámenes.</b>Metas reducidas.</div>':"")+[0,1,2,3,4,5,6].map(i=>dayBlock(addD(w,i))).join("")}
+  else{const m=calRef.slice(0,7),s=monday(m+"-01");let g="";for(let i=0;i<42;i++){const d=addD(s,i),n=eventsOn(d).length;g+=`<button data-a="day" data-k="${d}" style="padding:2px;min-width:0;opacity:${d.startsWith(m)?1:.4}" class="${d===today()?"on":""}">${pd(d).getDate()}<br><span class="mut">${n?"●"+n:"·"}</span></button>`}
+    body=`<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center">${"LMMJVSD".split("").map(x=>`<b class="mut">${x}</b>`).join("")}${g}</div>`}
+  const title=calMode==="mes"?pd(calRef).toLocaleDateString("es-CL",{month:"long",year:"numeric"}):"Semana del "+fd(monday(calRef));
+  return seg("calmode",calMode,[["semana","Semana"],["mes","Mes"]])+card(title,`<div class="row"><button data-a="cal" data-k="-1">Anterior</button><button data-a="cal" data-k="0">Hoy</button><button data-a="cal" data-k="1">Siguiente</button></div>${body}`,add("ev","Agendar"))+(late.length?card("Tareas atrasadas",late.map(e=>`<label class="chk"><input type="checkbox" data-c="evdone" data-id="${e.id}" data-d="${e.date}">${esc(e.title)} <span class="mut">${fd(e.date)}</span></label>`).join("")):"")+card("Recordatorios",`<div class="mut">Esta página no puede enviar notificaciones. Exporta el calendario y ábrelo en Google Calendar para recibir los avisos en tu Android.</div><div class="row"><button data-a="ics">Exportar calendario (.ics)</button></div>`)};
+
+const evalForm=r=>{const a=r?r.area:evalArea;form("Evaluación de "+AREAS[a],[DATE,["kind","Tipo","sel",["Inicial","Mensual","Trimestral","Externa"]],["who","Quién evalúa","sel",["Yo","Profesor","Otra persona"]],...skillSet(a).map(([k,l,h])=>sc(k,l,h)),VID,NOTES],r||{date:today(),kind:all("eval").some(x=>x.area===a)?"Mensual":"Inicial",who:"Yo"},v=>{if(!skillSet(a).some(([k])=>v[k]!=="")){info("<h2>No se guardó: pon al menos un puntaje.</h2>");return}put("eval",{...v,area:a})},"Evalúa mirando o escuchando una grabación, con los criterios bajo cada campo.")};
+V.evaluaciones=()=>{const e=all("eval").filter(x=>x.area===evalArea);
+  return seg("evarea",evalArea,Object.keys(AREAS).filter(skillSet).map(k=>[k,AREAS[k]]))+card("Evolución",evalChart(evalArea),add("eval","Evaluar"))+card("Detalle",list("ev_"+evalArea,e,x=>{const prev=e[e.indexOf(x)+1];return`<div class="hd"><b>${esc(x.kind)} · ${fd(x.date)}</b><span class="chip">${avg(x,evalArea).toFixed(1)} / 10 · ${esc(x.who)}</span></div><div class="mut">${skillSet(evalArea).filter(([k])=>x[k]).map(([k,l])=>{const d=prev&&prev[k]?x[k]-prev[k]:0;return`${l} ${x[k]}${d?` <b style="color:var(--${d>0?"aq":"bad"})">${d>0?"▲":"▼"}${Math.abs(d)}</b>`:""}`}).join(" · ")}<br>${esc(x.notes||"")}</div>${link(x.video)}${btns("eval",x.id)}`},"Haz la primera para fijar tu línea base. No hay puntajes inventados."))};
+
+V.config=()=>{const c=cfg();
+  return card("Metas y preferencias",`<div class="mut">Semana de exámenes: metas al ${c.examPct}%. Edad registrada: ${c.age}.</div><div class="row"><button data-a="goals">Metas semanales</button><button data-a="prefs">Edad y exámenes</button><button data-a="theme">Tema: ${c.theme==="dark"?"oscuro":c.theme==="light"?"claro":"según el teléfono"}</button></div>`)
+  +card("Etapas",c.stages.map((s,i)=>`<div class="item"><div class="hd"><b>${esc(s.y)} · ${esc(s.n)}</b><button data-a="stageedit" data-k="${i}">Editar</button></div>${stageList(i)}</div>`).join(""))
+  +card("Tus datos y copias de seguridad",`<div>${mode==="db"?"Se guardan en la base de datos privada de esta página, ligada a tu cuenta. Puedes abrirla en el teléfono o computador con la misma cuenta. Si se elimina la página, se borran.":"<b>Modo local:</b> los datos quedan solo en este navegador y se pierden si borras sus datos o cambias de equipo."}</div><div class="mut">Exporta una copia cada mes y guárdala en tu Drive. Los videos no se copian: solo sus enlaces.</div><div class="row"><button class="p" data-a="export">Exportar copia</button><button data-a="import">Restaurar copia</button></div><input type="file" id="file" accept=".json,application/json" hidden>`)};
+
+/* ---------- acciones ---------- */
+const EDIT={chor:()=>["Coreografía",[["title","Canción","text","req"],["artist","Artista"],["status","Estado","sel",["Pendiente","En práctica","Terminada"]],VID,["notes","Notas","area"]],{status:"Pendiente"}],
+ goal:()=>["Objetivo",[["title","Objetivo","text","req"],["target","Cómo sabré que lo logré","area"],["due","Plazo","date"],["status","Estado","sel",["Pendiente","Cumplido","No cumplido"]],["result","Resultado real","area"]],{status:"Pendiente"}],
+ voc:()=>["Palabra",[["word","Palabra o frase","text","req"],["reading","Lectura o pronunciación"],["meaning","Significado","text","req"],["song","Canción o fuente"]],{lang}],
+ ws:()=>["Taller",wsF,{}],vid:()=>["Video",vidF,{type:"Dance cover",status:"Idea"}],aud:()=>["Audición",audF,{status:"Por revisar",result:"Sin respuesta"}],exp:()=>["Gasto",expF,{date:today(),cat:"Transporte"}],ev:()=>["Agenda",evF,{date:today(),cat:"Baile",min:30,remind:30}]};
+function edit(k,id,extra){const[t,f,d]=EDIT[k]();form(t,f,id?find(k,id):{...d,...extra},v=>put(k,v))}
+function ics(){const E=all("ev");if(!E.length){info("<h2>Primero agenda una actividad.</h2>");return}
+  const t=s=>String(s).replace(/[\\;,]/g,"\\$&").replace(/\n/g," ");
+  const body=E.map(e=>{const d=e.date.replace(/-/g,""),tm=(e.time||"09:00").replace(":","")+"00";return["BEGIN:VEVENT","UID:"+e.id+"@idol2030","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART:"+d+"T"+tm,"DURATION:PT"+(num(e.min)||30)+"M","SUMMARY:"+t(e.title),e.weekly?"RRULE:FREQ=WEEKLY":"","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+t(e.title),"TRIGGER:-PT"+num(e.remind)+"M","END:VALARM","END:VEVENT"].filter(Boolean).join("\r\n")}).join("\r\n");
+  save("idol-project-2030.ics",["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//idol2030//ES",body,"END:VCALENDAR"].join("\r\n"))}
+async function save(filename,data){
+  let d=null;try{d=window.claude?.use&&await claude.use("downloads")}catch(e){}
+  if(d){try{await d.save({filename,data})}catch(e){if(e.code!=="declined")copyBox(data,"No se pudo descargar el archivo aquí.")}}
+  else copyBox(data,"Este visor no permite descargas.")}
+function copyBox(data,why){info(`<h2>${why}</h2><div class="mut">Selecciona todo el texto, cópialo y guárdalo en un archivo.</div><textarea id="cp" rows="8" readonly>${esc(data)}</textarea>`);$("#cp").select()}
+function restore(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=="idol2030"||typeof j.DOCS!=="object")throw 0;
+  confirmBox("La copia se sumará a tus datos y reemplazará los registros y ajustes repetidos. ¿Restaurar?",()=>{for(const[id,d]of Object.entries(j.DOCS)){if(!/^[a-z]+_\d{4}-\d{2}$/.test(id)||!d.items)continue;DOCS[id]={items:{...(DOCS[id]?.items||{}),...d.items}};persist(id)}if(j.CFG){CFG=j.CFG;persist("cfg");applyTheme()}render()})}
+  catch(e){info("<h2>Ese archivo no es una copia válida de Idol Project 2030.</h2>")}};r.readAsText(file)}
+
+const A={
+ cover:()=>{dlg.open&&dlg.close();showCover(true)},
+ go:k=>{page=k;dlg.open&&dlg.close();render();scrollTo(0,0)},
+ menu:()=>info(`<h2>Secciones</h2><div class="navl"><button data-a="cover">Portada</button>${PAGES.map(([k,l])=>`<button data-a="go" data-k="${k}">${l}</button>`).join("")}</div>`),
+ close:()=>dlg.close(),
+ log:k=>logForm(k),att:()=>attForm(),
+ edit:(k,el)=>{const id=el.dataset.id;if(k==="eval")return evalForm(find(k,id));if(k==="log"){const r=find(k,id);return r.area==="taller"?attForm(r):logForm(r.area,r)}edit(k,id)},
+ del:(k,el)=>confirmBox("¿Eliminar este registro? No se puede deshacer.",()=>del(k,el.dataset.id)),
+ more:k=>{more[k]=(more[k]||8)+20;render()},
+ chor:()=>edit("chor"),goal:()=>edit("goal"),voc:()=>edit("voc"),ws:()=>edit("ws"),vid:()=>edit("vid"),aud:()=>edit("aud"),exp:()=>edit("exp"),
+ ev:k=>edit("ev",null,k?{date:k}:{}),
+ eval:()=>evalForm(),evarea:k=>{evalArea=k;render()},lang:k=>{lang=k;render()},script:k=>quizScript(+k),review:()=>review(),
+ unit:()=>form("Nuevo tema",[["u","Tema","text","req"]],{},v=>{const u={...(cfg().units||{})};u[lang]=[...new Set([...(u[lang]||[]),v.u])];setCfg({units:u})}),
+ exam:()=>{const w=monday(today()),e={...cfg().exams};e[w]=!e[w];setCfg({exams:e})},
+ goals:()=>form("Metas semanales en minutos",GA.map(a=>[a,AREAS[a],"number"]),cfg().goals,v=>setCfg({goals:v}),"Sube de a poco. 0 significa sin meta."),
+ budget:()=>form("Presupuesto mensual (CLP)",[["budget","Cuánto puedo gastar sin problemas","number"]],{budget:cfg().budget},v=>setCfg({budget:num(v.budget)})),
+ prefs:()=>form("Edad y exámenes",[["age","Mi edad","number"],["examPct","% de las metas en exámenes","number"]],{age:cfg().age,examPct:cfg().examPct},v=>setCfg({age:num(v.age),examPct:Math.min(100,num(v.examPct))})),
+ theme:()=>{const o=["","dark","light"];setCfg({theme:o[(o.indexOf(cfg().theme)+1)%3]})},
+ stageedit:k=>{const s=cfg().stages[+k];form("Editar etapa",[["y","Año","text","req"],["n","Nombre","text","req"],["t","Metas, una por línea","area"]],{y:s.y,n:s.n,t:s.t.join("\n")},v=>{const st=[...cfg().stages];st[+k]={y:v.y,n:v.n,t:v.t.split("\n").map(x=>x.trim()).filter(Boolean)};setCfg({stages:st})})},
+ calmode:k=>{calMode=k;render()},day:k=>{calRef=k;calMode="semana";render()},
+ cal:k=>{if(k==="0")calRef=today();else if(calMode==="semana")calRef=addD(calRef,7*k);else{const d=pd(calRef);calRef=iso(new Date(d.getFullYear(),d.getMonth()+ +k,1))}render()},
+ ics:()=>ics(),
+ export:()=>save("idol2030-copia-"+today()+".json",JSON.stringify({app:"idol2030",date:today(),DOCS,CFG})),
+ import:()=>$("#file").click()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b&&ready)A[b.dataset.a]?.(b.dataset.k,b)});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="file"&&t.files[0]){restore(t.files[0]);t.value="";return}
+  if(t.dataset.c==="stage"){setCfg({done:{...cfg().done,[t.dataset.id]:t.checked}})}
+  if(t.dataset.c==="evdone"){const ev=find("ev",t.dataset.id),d=t.dataset.d;put("ev",{...ev,doneOn:t.checked?[...(ev.doneOn||[]),d]:(ev.doneOn||[]).filter(x=>x!==d)});
+    const map={Baile:"baile",Canto:"canto","Preparación física":"fisica"};if(t.checked&&map[ev.cat])logForm(map[ev.cat],null,{date:d,min:ev.min,title:map[ev.cat]==="fisica"?"Fuerza":ev.title})}});
+function render(){
+  if(!ready)return;
+  const nb=([k,l])=>`<button class="${k===page?"on":""}" data-a="go" data-k="${k}">${l}</button>`;
+  $("#side").innerHTML=`<div class="brand">IDOL PROJECT 2030</div><div class="navl"><button data-a="cover">Portada</button>${PAGES.map(nb).join("")}</div>`;
+  $("#tabs").innerHTML=[["inicio","Inicio"],["progreso","Progreso"],["canciones","Canciones"],["calendario","Agenda"]].map(nb).join("")+'<button data-a="menu">Más</button>';
+  $("#main").innerHTML=`<header><div class="brand">IDOL PROJECT 2030</div><h1>${PAGES.find(p=>p[0]===page)[1]}</h1></header>`+(saveErr?`<div class="alert b"><b>Atención.</b>${esc(saveErr)}</div>`:"")+(mode==="local"?'<div class="alert w"><b>Modo local.</b>Los datos quedan solo en este navegador. Exporta copias desde Configuración.</div>':"")+V[page]();
+}
+/* ---------- practicar canciones ---------- */
+const CAN_EMBED=!window.claude&&/^https?:$/.test(location.protocol);
+const SL={ko:{n:"K-pop",code:"ko-KR"},ja:{n:"J-pop",code:"ja-JP"}};
+function roHangul(s){
+  const I="g kk n d tt r m b pp s ss _ j jj ch k t p h".split(" ").map(x=>x==="_"?"":x);
+  const V_="a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split(" ");
+  const F_="_ k k k n n n t l k m l l l p l m p p t t ng t t k t p t".split(" ").map(x=>x==="_"?"":x);
+  const link={1:"g",2:"kk",4:"n",7:"d",8:"r",16:"m",17:"b",19:"s",20:"ss",22:"j",23:"ch",24:"k",25:"t",26:"p",27:""};
+  const c=[...s].map(ch=>{const n=ch.charCodeAt(0)-0xAC00;return n<0||n>11171?{ch}:{i:Math.floor(n/588),v:Math.floor(n%588/28),f:n%28}});
+  let carry=null,out="";
+  c.forEach((x,k)=>{if(x.ch!==undefined){out+=x.ch;carry=null;return}
+    const nx=c[k+1],moves=x.f&&nx&&nx.i===11&&link[x.f]!==undefined;
+    out+=(carry!==null?carry:I[x.i])+V_[x.v]+(moves?"":F_[x.f]);
+    carry=moves?link[x.f]:null});
+  return out;
+}
+const KM={};"あ a い i う u え e お o か ka き ki く ku け ke こ ko さ sa し shi す su せ se そ so た ta ち chi つ tsu て te と to な na に ni ぬ nu ね ne の no は ha ひ hi ふ fu へ he ほ ho ま ma み mi む mu め me も mo や ya ゆ yu よ yo ら ra り ri る ru れ re ろ ro わ wa を wo ん n が ga ぎ gi ぐ gu げ ge ご go ざ za じ ji ず zu ぜ ze ぞ zo だ da ぢ ji づ zu で de ど do ば ba び bi ぶ bu べ be ぼ bo ぱ pa ぴ pi ぷ pu ぺ pe ぽ po ぁ a ぃ i ぅ u ぇ e ぉ o".split(" ").forEach((x,i,a)=>{if(i%2===0)KM[x]=a[i+1]});
+function roKana(s){
+  const t=[...s].map(c=>{const n=c.charCodeAt(0);return n>=0x30A1&&n<=0x30F6?String.fromCharCode(n-0x60):c});
+  let out="",dbl=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(c==="っ"){dbl=true;continue}
+    if(c==="ー"){out+=out.slice(-1);continue}
+    let r=KM[c];if(r===undefined){out+=c;dbl=false;continue}
+    const y={"ゃ":"a","ゅ":"u","ょ":"o"}[t[i+1]];
+    if(y&&r.endsWith("i")){const base=r.slice(0,-1);r=base+(/^(sh|ch|j)$/.test(base)?"":"y")+y;i++}
+    if(dbl){r=r[0]+r;dbl=false}
+    out+=r}
+  return out;
+}
+const romanize=(l,s)=>l==="ko"?roHangul(s):roKana(s);
+const ytId=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||[])[1]||"";
+const artists=l=>((cfg().artists||{})[l]||[]);
+const keyGet=()=>{try{return localStorage.getItem("idol_ytkey")||""}catch(e){return""}};
+
+V.canciones=()=>{
+  const songs=all("song").filter(s=>s.lang===lang2);
+  return (CAN_EMBED?"":'<div class="alert w"><b>Sin reproductor aquí.</b>El video dentro de la app y la evaluación con micrófono funcionan cuando el archivo HTML está subido a internet. Aquí puedes guardar canciones, estudiar la letra y abrir YouTube aparte.</div>')
+  +seg("lang2",lang2,[["ko","K-pop"],["ja","J-pop"]])
+  +card("Mis gustos",(artists(lang2).length?artists(lang2).map((a,i)=>`<div class="item"><div class="hd"><b>${esc(a)}</b><span class="row"><button data-a="find" data-k="${i}">Buscar canciones</button><button class="d" data-a="unfav" data-k="${i}">Quitar</button></span></div></div>`).join(""):`<div class="mut">Agrega los grupos o solistas de ${SL[lang2].n} que te gustan.</div>`)+`<div class="row"><button data-a="ytkey">${keyGet()?"Cambiar clave de YouTube":"Buscar dentro de la app (clave opcional)"}</button></div>`,add("fav","Agregar artista"))
+  +card("Mis canciones",list("song"+lang2,songs,s=>`<div class="hd"><b>${esc(s.title)}</b><span class="chip">${esc(s.artist||"")}</span></div><div class="mut">${s.lines.length} líneas · nivel ${s.level||1}${s.best?" · mejor resultado "+s.best+"%":""}</div><div class="row"><button class="p" data-a="practice" data-id="${s.id}">Practicar</button><button data-a="songedit" data-id="${s.id}">Editar</button><button class="d" data-a="del" data-k="song" data-id="${s.id}">Eliminar</button></div>`,"Agrega una canción con su enlace de YouTube y la letra que quieras practicar."),add("songedit","Agregar canción"));
+};
+let lang2="ko";
+function songForm(id,pre){
+  const s=id?find("song",id):null;
+  const v=s?{...s,orig:s.lines.map(l=>l.o).join("\n"),roman:s.lines.map(l=>l.r).join("\n"),mean:s.lines.map(l=>l.m).join("\n")}:{lang:lang2,...pre};
+  form(s?"Editar canción":"Nueva canción",[["title","Canción","text","req"],["artist","Artista"],["lang","Idioma","sel",[["ko","Coreano"],["ja","Japonés"]]],["url","Enlace de YouTube","url","req"],["orig","Letra original, una frase por línea (pégala desde una fuente oficial)","area"],["roman","Letra en tu abecedario (déjalo vacío para generarla)","area"],["mean","Significado en español por línea (opcional)","area"]],v,o=>{
+    const a=o.orig.split("\n"),r=o.roman.split("\n"),m=o.mean.split("\n"),lines=[];
+    a.forEach((x,i)=>{x=x.trim();if(!x)return;const old=s?.lines.find(l=>l.o===x);lines.push({o:x,r:(r[i]||"").trim()||romanize(o.lang,x),m:(m[i]||"").trim(),t:old?old.t:null})});
+    if(!ytId(o.url)){info("<h2>No se guardó.</h2><div>El enlace no parece un video de YouTube.</div>");return}
+    const{orig,roman,mean,...rest}=o;put("song",{...rest,lines,level:s?.level||1});lang2=o.lang;render()},
+  "En japonés, los kanji no se convierten solos: escribe tú la lectura en la segunda casilla. La romanización automática es aproximada.");
+}
+async function findSongs(i){
+  const name=artists(lang2)[i],q=name+" "+(lang2==="ko"?"official MV":"公式 MV"),key=keyGet();
+  const out=`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener">Abrir búsqueda en YouTube</a>`;
+  if(!key||!CAN_EMBED){info(`<h2>${esc(name)}</h2><div>${out}</div><div class="mut">Copia el enlace del video que te guste y usa Agregar canción.</div>`);return}
+  info("<h2>Buscando…</h2>");
+  try{const r=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=8&q="+encodeURIComponent(q)+"&key="+encodeURIComponent(key));
+    const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);
+    const box=document.createElement("textarea");const dec=t=>{box.innerHTML=t.replace(/</g,"&lt;");return box.value};
+    info(`<h2>${esc(name)}</h2>${j.items.map(x=>`<button data-a="pick" data-k="${esc(x.id.videoId)}" data-title="${esc(dec(x.snippet.title))}" data-artist="${esc(name)}" style="text-align:left">${esc(dec(x.snippet.title))}<br><span class="mut">${esc(dec(x.snippet.channelTitle))}</span></button>`).join("")||"Sin resultados."}<div>${out}</div>`);
+  }catch(e){info(`<h2>No se pudo buscar.</h2><div class="mut">${esc(e.message)}</div><div>${out}</div>`)}
+}
+
+/* pantalla de práctica */
+let P=null;
+const box=$("#practice");
+let apiReady=null;
+const loadApi=()=>apiReady||(apiReady=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{apiReady=null;no()};document.head.append(s)}));
+function openPractice(id){
+  const s=JSON.parse(JSON.stringify(find("song",id)));
+  P={s,i:0,player:null,timer:null,stopAt:null,start:Date.now(),scores:[],rec:null,sr:null,sync:false};
+  box.hidden=false;$("#app").inert=true;$("#tabs").inert=true;document.body.style.overflow="hidden";
+  box.innerHTML=`<div><div class="hd"><h2>${esc(s.title)}</h2><button data-p="exit">Terminar</button></div>
+  <div id="video">${CAN_EMBED?'<div id="yt"></div>':link(s.url,"Abrir el video en YouTube")}</div>
+  <div class="row" id="lv"></div><div class="card" id="line"></div>
+  <div class="row"><button data-p="prev">Anterior</button><button data-p="next">Siguiente</button>${CAN_EMBED?'<button class="p" data-p="play">Escuchar línea</button><button data-p="slow">Velocidad 0,75</button>':""}</div>
+  ${CAN_EMBED?'<div class="row"><button class="p" data-p="sing">Cantar y revisar palabras</button><button data-p="record">Grabar mi voz</button><button data-p="sync">Sincronizar líneas</button></div><div class="mut">Usa audífonos para que el micrófono no escuche la canción.</div>':""}
+  <div id="result" aria-live="polite"></div></div>`;
+  drawLine();
+  if(CAN_EMBED)loadApi().then(()=>{if(!P)return;P.player=new YT.Player("yt",{videoId:ytId(s.url),width:"100%",height:"215",playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onError:()=>say("Este video no permite reproducirse fuera de YouTube. Prueba otro enlace."),}});
+    P.timer=setInterval(()=>{const y=P?.player;if(!y?.getCurrentTime)return;const t=y.getCurrentTime();
+      if(P.stopAt!==null&&t>=P.stopAt){y.pauseVideo();P.stopAt=null}
+      else if(P.stopAt===null&&!P.sync&&y.getPlayerState()===1){let k=-1;P.s.lines.forEach((l,i)=>{if(l.t!==null&&l.t<=t)k=i});if(k>=0&&k!==P.i){P.i=k;drawLine()}}},200)}).catch(()=>say("No se pudo cargar YouTube. Revisa tu internet."));
+}
+const say=t=>{const r=$("#result");if(r)r.innerHTML=`<div class="alert w">${t}</div>`};
+function drawLine(){
+  const{s,i}=P,l=s.lines[i],lv=s.level||1;
+  $("#lv").innerHTML=[[1,"Mi abecedario"],[2,"Original con ayuda"],[3,"Solo original"]].map(([n,t])=>`<button class="${lv===n?"on":""}" data-p="level" data-k="${n}">${t}</button>`).join("");
+  if(!l){$("#line").innerHTML='<div class="mut">Esta canción no tiene letra. Edítala y pega las frases que quieras practicar.</div>';return}
+  const big=x=>`<div style="font-size:1.45rem;font-weight:600">${x}</div>`,o=`<span lang="${s.lang}">${esc(l.o)}</span>`;
+  $("#line").innerHTML=`<div class="mut">Línea ${i+1} de ${s.lines.length}${l.t===null?" · sin sincronizar":""}</div>${lv===1?big(esc(l.r))+`<div class="mut">${o}</div>`:big(o)+(lv===2?`<details><summary>Ver ayuda</summary>${esc(l.r)}</details>`:"")}${l.m?`<div class="mut">${esc(l.m)}</div>`:""}`;
+}
+const norm=t=>t.toLowerCase().normalize("NFC").replace(/[^\p{L}\p{N}]/gu,"").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function similarity(a,b){a=[...norm(a)];b=[...norm(b)];if(!a.length)return 0;let p=Array(b.length+1).fill(0);for(const x of a){const c=[0];b.forEach((y,j)=>c.push(x===y?p[j]+1:Math.max(p[j+1],c[j])));p=c}return Math.round(2*p[b.length]/(a.length+b.length)*100)}
+function stopSR(){const r=P?.sr;if(!r)return;r.onresult=r.onerror=r.onend=null;r.abort();P.sr=null}
+function sing(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition,l=P.s.lines[P.i];
+  if(!l)return;if(!R){say("Este navegador no reconoce voz. Usa Chrome.");return}
+  if(P.rec){say("Primero detén la grabación.");return}
+  stopSR();P.player?.pauseVideo?.();
+  const sr=new R();P.sr=sr;sr.lang=SL[P.s.lang].code;sr.interimResults=false;let got=false;
+  sr.onresult=e=>{got=true;const heard=e.results[0][0].transcript,sc=similarity(l.o,heard);P.scores.push(sc);
+    say(`<b>${sc}% de las palabras coinciden.</b> ${sc>=85?"Muy cerca.":sc>=60?"Repite las partes que faltan.":"Escucha de nuevo y ve más lento."}<br>Entendió: <span lang="${P.s.lang}">${esc(heard)}</span><br>Esto aproxima tu pronunciación. No mide afinación ni ritmo, y cantando puede fallar.`)};
+  sr.onerror=e=>{got=true;say(e.error==="not-allowed"?"Permite el micrófono en el navegador.":"No te pude reconocer ("+esc(e.error)+"). Intenta más claro y sin ruido.")};
+  sr.onend=()=>{if(!got)say("No escuché nada. Intenta de nuevo.")};
+  try{sr.start();say("Escuchando. Canta la línea ahora.")}catch(e){say("No se pudo iniciar el micrófono.")}
+}
+function pitchOf(buf,rate){
+  let e=0;for(const v of buf)e+=v*v;if(Math.sqrt(e/buf.length)<0.02)return 0;
+  const min=Math.floor(rate/800),max=Math.floor(rate/80),n=buf.length-max,c=[];let best=0;
+  for(let lag=min;lag<=max;lag++){let s=0,a=0,b=0;for(let i=0;i<n;i+=2){s+=buf[i]*buf[i+lag];a+=buf[i]**2;b+=buf[i+lag]**2}c[lag]=s/Math.sqrt(a*b||1);if(c[lag]>best)best=c[lag]}
+  if(best<0.8)return 0;
+  for(let lag=min+1;lag<max;lag++)if(c[lag]>=best*.93&&c[lag]>=c[lag-1]&&c[lag]>=c[lag+1])return rate/lag;
+  return 0;
+}
+function steadiness(f){let pairs=0,ok=0;for(let i=1;i<f.length;i++)if(f[i]&&f[i-1]){pairs++;if(Math.abs(12*Math.log2(f[i]/f[i-1]))<.5)ok++}return pairs<15?null:Math.round(ok/pairs*100)}
+async function record(btn){
+  if(P.rec){P.rec.stop();return}
+  try{stopSR();const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(!P){stream.getTracks().forEach(t=>t.stop());return}
+    const rec=new MediaRecorder(stream),parts=[];P.rec=rec;rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());if(!P)return;P.rec=null;btn.textContent="Grabar mi voz";
+      const blob=new Blob(parts,{type:rec.mimeType});say("Analizando…");let st=null;
+      try{const ac=new AudioContext(),a=await ac.decodeAudioData(await blob.arrayBuffer()),d=a.getChannelData(0),f=[];for(let i=0;i+2048<d.length&&f.length<600;i+=2048)f.push(pitchOf(d.subarray(i,i+2048),a.sampleRate));st=steadiness(f);ac.close()}catch(e){}
+      if(!P)return;P.url&&URL.revokeObjectURL(P.url);P.url=URL.createObjectURL(blob);
+      say(`<audio controls src="${P.url}" style="width:100%"></audio><br>${st===null?"No hubo voz suficiente para medir.":`<b>Estabilidad de notas: ${st}%.</b> Indica cuánto se mantiene tu tono. Baja también con vibrato o cambios rápidos, y no compara con la melodía original.`}<br>Escúchate junto a la canción. La grabación no se guarda.`)};
+    rec.start();btn.textContent="Detener grabación";say("Grabando.");
+  }catch(e){say("No se pudo usar el micrófono. Revisa el permiso.")}
+}
+function exitPractice(){
+  if(!P)return;const{s,scores}=P,min=Math.round((Date.now()-P.start)/6e4);
+  clearInterval(P.timer);stopSR();if(P.rec){P.rec.stop()}P.url&&URL.revokeObjectURL(P.url);P.player?.destroy?.();
+  P=null;box.hidden=true;box.innerHTML="";$("#app").inert=false;$("#tabs").inert=false;document.body.style.overflow="";
+  const av=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
+  if(av!==null){const cur=find("song",s.id);if(cur)put("song",{...cur,best:Math.max(cur.best||0,av)})}
+  if(min>=1||av!==null)logForm("canto",null,{title:s.title,artist:s.artist,min:Math.max(1,min),notes:av===null?"":"Práctica de letra: "+av+"% de coincidencia en "+scores.length+" intentos."});
+}
+box.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b||!P)return;const a=b.dataset.p,y=P.player,l=P.s.lines;
+  if(a==="exit")return exitPractice();
+  if(a==="prev"||a==="next"){stopSR();P.i=Math.max(0,Math.min(l.length-1,P.i+(a==="next"?1:-1)));P.stopAt=null;drawLine();$("#result").innerHTML=""}
+  if(a==="level"){P.s.level=+b.dataset.k;const cur=find("song",P.s.id);put("song",{...cur,level:P.s.level});drawLine()}
+  if(a==="play"){if(!y?.seekTo)return say("El video aún está cargando.");const c=l[P.i];if(!c||c.t===null)return say("Sincroniza las líneas primero, o usa los controles del video.");const nx=l.slice(P.i+1).find(x=>x.t!==null&&x.t>c.t);P.sync=false;P.stopAt=nx?nx.t:c.t+8;y.seekTo(c.t,true);y.playVideo()}
+  if(a==="slow"){if(!y?.setPlaybackRate)return;const slow=y.getPlaybackRate()===1;y.setPlaybackRate(slow?.75:1);b.textContent=slow?"Velocidad normal":"Velocidad 0,75"}
+  if(a==="sing")sing();
+  if(a==="record")record(b);
+  if(a==="sync"){if(!y?.getCurrentTime||!l.length)return say("Necesitas el video cargado y letra guardada.");
+    if(!P.sync){P.sync=true;P.i=0;P.stopAt=null;y.seekTo(0,true);y.playVideo();b.textContent="Marcar: empieza esta línea";drawLine();return say("Toca el botón justo cuando empiece a cantarse la línea que ves.")}
+    l[P.i].t=Math.max(0,Math.round((y.getCurrentTime()-.3)*10)/10);
+    if(P.i<l.length-1){P.i++;drawLine()}else{P.sync=false;b.textContent="Sincronizar líneas";y.pauseVideo();say("Líneas sincronizadas.");drawLine()}
+    const cur=find("song",P.s.id);put("song",{...cur,lines:l})}
+});
+Object.assign(A,{lang2:k=>{lang2=k;render()},
+  fav:()=>form("Artista que me gusta",[["n","Grupo o solista","text","req"]],{},v=>setCfg({artists:{...(cfg().artists||{}),[lang2]:[...new Set([...artists(lang2),v.n])]}})),
+  unfav:k=>setCfg({artists:{...(cfg().artists||{}),[lang2]:artists(lang2).filter((_,i)=>i!==+k)}}),
+  find:k=>findSongs(+k),
+  pick:(k,el)=>{dlg.close();songForm(null,{url:"https://www.youtube.com/watch?v="+k,title:el.dataset.title,artist:el.dataset.artist})},
+  ytkey:()=>form("Clave de YouTube Data API",[["k","Clave (gratis en Google Cloud Console)"]],{k:keyGet()},v=>{try{localStorage.setItem("idol_ytkey",v.k)}catch(e){}render()},"Se guarda solo en este navegador y no va en las copias. Restríngela a tu dirección web. Sin clave igual puedes buscar en YouTube y pegar el enlace."),
+  songedit:(k,el)=>songForm(el.dataset.id),practice:(k,el)=>openPractice(el.dataset.id)});
+const showCover=v=>{$("#cover").hidden=!v;$("#app").inert=v;$("#tabs").inert=v;document.body.style.overflow=v?"hidden":"";scrollTo(0,0)};
+$("#start").addEventListener("click",()=>showCover(false));
+showCover(true);
+boot();
+</script>
+
+</body>
+</html>
